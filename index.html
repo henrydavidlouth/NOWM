@@ -222,13 +222,13 @@
 
       <!-- Per-venue first-person interior / courtyard perspective backdrop -->
       <img id="spaceBackdrop"
-        src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1800&q=80"
+        src="https://commons.wikimedia.org/wiki/Special:FilePath/New_Orleans_-_French_Quarter_%22Hotel_Provincial_Courtyard%22_2019.jpg?width=1600"
         alt="First-person venue perspective"
-        class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-700 pointer-events-none" />
+        class="absolute inset-0 w-full h-full object-cover opacity-95 transition-opacity duration-700 pointer-events-none brightness-[0.58] contrast-[1.18] saturate-[0.82]" />
 
       <!-- Dark Espresso Vignette for Warm Spatial Depth -->
-      <div class="absolute inset-0 bg-gradient-to-t from-espresso-950/85 via-espresso-950/20 to-espresso-950/55"></div>
-      <div class="absolute inset-0" style="background: radial-gradient(circle at 50% 44%, transparent 32%, rgba(7,5,4,0.72) 100%);"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-espresso-950/90 via-espresso-950/35 to-espresso-950/65"></div>
+      <div class="absolute inset-0" style="background: radial-gradient(circle at 50% 44%, transparent 25%, rgba(7,5,4,0.82) 100%);"></div>
     </div>
 
     <!-- Center-Bottom Active AR Content (SUPPRESSED UNTIL INTERACTION) -->
@@ -384,19 +384,19 @@
       {
         tag: "COURTYARD // POV",
         title: `Hotel Provincial <span class="italic text-brass-300">Courtyard</span>`,
-        img: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1800&q=80",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/New_Orleans_-_French_Quarter_%22Hotel_Provincial_Courtyard%22_2019.jpg?width=1600",
         ids: ["VID-02", "IMG-01", "WRT-02", "AUD-04"]
       },
       {
         tag: "PARLOR // READ-AROUND",
         title: `BK House <span class="italic text-brass-300">Parlor</span>`,
-        img: "https://images.unsplash.com/photo-1616486338812-3dadae4b429d?auto=format&fit=crop&w=1800&q=80",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/BK_Gardens,_French_Quarter,_New_Orleans.jpg?width=1600",
         ids: ["VID-01", "VID-03", "AUD-01", "WRT-05"]
       },
       {
         tag: "DECATUR // STILLS",
         title: `Napoleon <span class="italic text-brass-300">House</span>`,
-        img: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1800&q=80",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Napoleon_House_New_Orleans_October_2014.jpg?width=1600",
         ids: ["IMG-04", "IMG-05", "WRT-07", "AUD-02"]
       }
     ];
@@ -409,8 +409,8 @@
       if (!backdrop || !s) return;
 
       const reveal = () => {
-        backdrop.style.opacity = index === 0 ? "0.25" : "0.95";
-        if (video) video.style.opacity = index === 0 ? "0.85" : "0.08";
+        backdrop.style.opacity = "0.95";
+        if (video) video.style.opacity = "0";
       };
 
       // If switching to the same image or it's already cached, reveal immediately
