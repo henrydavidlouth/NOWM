@@ -57,15 +57,9 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Safe-area helpers for notched mobile devices */
-    .safe-top {
-      padding-top: max(1rem, env(safe-area-inset-top));
-    }
-    .safe-bottom {
-      padding-bottom: max(1rem, env(safe-area-inset-bottom));
-    }
+    .safe-top { padding-top: max(1rem, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
 
-    /* Minimal smoky AR glass */
     .ar-glass {
       background: rgba(12, 10, 9, 0.62);
       backdrop-filter: blur(16px);
@@ -79,13 +73,11 @@
       color: #f0d8a8;
     }
 
-    /* Minimum touch target */
     .tap-target {
       min-height: 36px;
       min-width: 36px;
     }
 
-    /* Always-on Ken Burns CSS visual fallback beneath/behind video */
     @keyframes kenBurns {
       0% { transform: scale(1.0) translate(0%, 0%); }
       50% { transform: scale(1.08) translate(-1.5%, -1%); }
@@ -99,7 +91,6 @@
         linear-gradient(160deg, #1b1511 0%, #0c0a09 55%, #070504 100%);
     }
 
-    /* Compact animated waveform bars */
     @keyframes waveBeat {
       0%, 100% { height: 22%; }
       50% { height: 95%; }
@@ -116,49 +107,41 @@
       opacity: 0.45;
     }
 
-    /* Hide scrollbar on horizontal mobile pill bars */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Custom subtle scrollbar inside vault drawer */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: #070504; }
     ::-webkit-scrollbar-thumb { background: #3b2f1d; border-radius: 999px; }
 
-    /* Pure Spatial HUD Auto-Hide System */
+    /* HUD Auto-Hide System */
     .hud-chrome {
       opacity: 0;
       pointer-events: none;
       transform: translateY(6px);
       transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .hud-chrome-top {
-      transform: translateY(-6px);
-    }
+    .hud-chrome-top { transform: translateY(-6px); }
     body.hud-visible .hud-chrome {
       opacity: 1;
       pointer-events: auto;
       transform: translateY(0);
     }
 
-    /* Whisper-subtle idle cue visible when HUD is suppressed */
+    /* One-time Splash Intro */
     @keyframes whisperPulse {
-      0%, 100% { opacity: 0.16; transform: scale(1); }
-      50% { opacity: 0.32; transform: scale(1.18); }
+      0%, 100% { opacity: 0.25; transform: scale(1); }
+      50% { opacity: 0.65; transform: scale(1.22); }
     }
-    .whisper-cue {
-      opacity: 0.85;
-      transition: opacity 0.7s ease;
+    .whisper-dot { animation: whisperPulse 3.6s ease-in-out infinite; }
+    #introOverlay {
+      transition: opacity 0.85s ease;
     }
-    .whisper-dot {
-      animation: whisperPulse 4.2s ease-in-out infinite;
-    }
-    body.hud-visible .whisper-cue {
+    body.has-entered #introOverlay {
       opacity: 0;
       pointer-events: none;
     }
 
-    /* Subtle first-person parallax layer */
     #videoStage {
       transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
       will-change: transform;
@@ -168,36 +151,34 @@
 <body class="bg-espresso-900 text-ivory selection:bg-brass-500/30 selection:text-brass-300">
 
   <!-- ========================================================= -->
-  <!-- IMMERSIVE IDLE INTRO (ONLY VISIBLE ELEMENT ON LOAD)       -->
+  <!-- ONE-TIME "I AM A WRITER." SPLASH INTRO                    -->
   <!-- ========================================================= -->
-  <div id="introOverlay" class="whisper-cue fixed inset-0 z-30 flex flex-col items-center justify-center px-6 text-center pointer-events-none select-none">
-    <p class="font-mono text-[9px] tracking-[0.34em] uppercase text-brass-400/75 mb-3">New Orleans Writing Marathon</p>
-    <h2 id="introQuote" class="font-serif italic text-2xl sm:text-4xl max-w-2xl text-ivory/90 leading-snug drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
+  <div id="introOverlay" class="fixed inset-0 z-30 flex flex-col items-center justify-center px-6 text-center pointer-events-none select-none">
+    <p class="font-mono text-[9px] tracking-[0.34em] uppercase text-brass-400/80 mb-3">New Orleans Writing Marathon</p>
+    <h2 class="font-serif italic text-3xl sm:text-5xl max-w-2xl text-ivory/95 leading-snug drop-shadow-[0_4px_28px_rgba(0,0,0,0.9)]">
       “I am a writer.”
     </h2>
-    <p class="font-mono text-[9px] tracking-[0.26em] uppercase text-ivory/45 mt-4 flex items-center gap-2">
+    <p class="font-mono text-[9px] tracking-[0.26em] uppercase text-ivory/55 mt-5 flex items-center gap-2">
       <span class="whisper-dot w-1.5 h-1.5 rounded-full bg-brass-300"></span>
       <span>Touch to enter</span>
     </p>
   </div>
 
   <!-- ========================================================= -->
-  <!-- PERSISTENT MINIMAL TOP HUD (SUPPRESSED UNTIL INTERACTION) -->
+  <!-- PERSISTENT MINIMAL TOP HUD                                -->
   <!-- ========================================================= -->
   <header class="hud-chrome hud-chrome-top fixed top-0 inset-x-0 z-50 safe-top px-3 sm:px-6 flex items-center justify-between gap-2">
-    <!-- Brand Mark -->
     <button id="brandBtn" type="button"
       class="ar-glass tap-target rounded-full px-4 flex items-center gap-2.5 font-mono text-xs tracking-[0.22em] uppercase text-brass-300 cursor-pointer active:scale-95 transition-transform">
       <span class="w-2 h-2 rounded-full bg-brass-400"></span>
       <span>NOWM</span>
     </button>
 
-    <!-- Right Controls: Voice Narration + Ambient Audio + Vault Drawer -->
     <div class="flex items-center gap-1.5 sm:gap-2">
       <button id="voiceToggleBtn" type="button" aria-label="Toggle spoken word narration"
-        class="ar-glass tap-target rounded-full px-3 sm:px-3.5 flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-ivory/85 cursor-pointer active:scale-95 transition-transform">
-        <span id="voiceDot" class="w-1.5 h-1.5 rounded-full bg-ivory/40"></span>
-        <span id="voiceLabel">VOICE</span>
+        class="ar-glass ar-glass-active tap-target rounded-full px-3 sm:px-3.5 flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-ivory cursor-pointer active:scale-95 transition-transform">
+        <span id="voiceDot" class="w-1.5 h-1.5 rounded-full bg-brass-400 shadow-[0_0_8px_#e6c687]"></span>
+        <span id="voiceLabel">VOICE ON</span>
       </button>
 
       <button id="audioToggleBtn" type="button" aria-label="Toggle spatial audio ambience"
@@ -220,7 +201,6 @@
   <!-- ========================================================= -->
   <main class="relative w-full h-[100dvh] overflow-hidden flex flex-col justify-between">
 
-    <!-- Background Layer: Animated Ken Burns Fallback + Seamless Video Loop -->
     <div id="videoStage" class="absolute inset-[-3%] z-0 overflow-hidden bg-espresso-950">
       <div class="ken-burns absolute inset-0 w-full h-full"></div>
       <video id="courtyardVideo"
@@ -231,22 +211,23 @@
         <source src="https://assets.mixkit.co/videos/preview/mixkit-narrow-street-in-a-historic-city-at-night-41573-large.mp4" type="video/mp4" />
       </video>
 
-      <!-- Per-venue first-person interior / courtyard perspective backdrop -->
       <img id="spaceBackdrop"
         src="https://commons.wikimedia.org/wiki/Special:FilePath/New_Orleans_-_French_Quarter_%22Hotel_Provincial_Courtyard%22_2019.jpg?width=1600"
         alt="First-person venue perspective"
         class="absolute inset-0 w-full h-full object-cover opacity-95 transition-opacity duration-700 pointer-events-none brightness-[0.58] contrast-[1.18] saturate-[0.82]" />
 
-      <!-- Dark Espresso Vignette for Warm Spatial Depth -->
       <div class="absolute inset-0 bg-gradient-to-t from-espresso-950/90 via-espresso-950/35 to-espresso-950/65"></div>
       <div class="absolute inset-0" style="background: radial-gradient(circle at 50% 44%, transparent 25%, rgba(7,5,4,0.82) 100%);"></div>
     </div>
 
-    <!-- Center-Bottom Active AR Content (SUPPRESSED UNTIL INTERACTION) -->
     <div class="hud-chrome relative z-10 mt-auto w-full max-w-6xl mx-auto px-4 sm:px-6 pb-4 sm:pb-6 flex flex-col gap-3.5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <div id="viewTag" class="font-mono text-[10px] tracking-[0.22em] uppercase text-brass-400 mb-1">COURTYARD // POV</div>
+          <div class="flex items-center gap-2 mb-1">
+            <span id="viewTag" class="font-mono text-[10px] tracking-[0.22em] uppercase text-brass-400">COURTYARD // POV</span>
+            <span class="font-mono text-[9px] text-ivory/35">&middot;</span>
+            <span id="sfxTag" class="font-mono text-[9px] tracking-[0.16em] uppercase text-ivory/55">SFX: WATER FOUNTAIN</span>
+          </div>
           <h1 id="viewTitle" class="font-serif text-3xl sm:text-5xl text-ivory leading-none tracking-tight">Hotel Provincial <span class="italic text-brass-300">Courtyard</span></h1>
           <p id="spaceExcerpt" class="font-serif italic text-sm sm:text-base text-ivory/75 max-w-xl mt-2 leading-snug"></p>
         </div>
@@ -283,7 +264,6 @@
         </button>
       </nav>
 
-      <!-- Minimal Writing Marathon Footer Logo -->
       <div class="flex items-center justify-center sm:justify-end gap-2 pt-0.5 opacity-60 hover:opacity-100 transition-opacity">
         <svg class="w-3.5 h-3.5 text-brass-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
@@ -386,7 +366,7 @@
       { id: "VID-07", cat: "VIDEO", sub: "Facebook Reels Hub", title: "NOWM Official Facebook Videos", url: "https://www.facebook.com/@writingmarathon/?hr=1&wtsid=rdr_0sIbzWtPjqsvZ1afh&refsrc=deprecated&_rdr" },
       { id: "VID-08", cat: "VIDEO", sub: "Instagram Reels Hub", title: "NOWM Official Instagram Reels", url: "https://www.instagram.com/neworleanswritingmarathon/?ig_mid=1069B6CA-1E13-4160-BC84-03514EBE3171&utm_source=igweb" },
 
-      // Images (9) -> WEB filter
+      // Images (9)
       { id: "IMG-01", cat: "WEB", sub: "Venue Photography", title: "Hotel Provincial Retreats Page", url: "https://writingmarathon.com" },
       { id: "IMG-02", cat: "WEB", sub: "Photo Albums", title: "NOWM Facebook Albums & Flyers", url: "https://www.facebook.com/@writingmarathon/?hr=1&wtsid=rdr_0sIbzWtPjqsvZ1afh&refsrc=deprecated&_rdr" },
       { id: "IMG-03", cat: "WEB", sub: "Media Stream", title: "NOWM X/Twitter Media Tab", url: "https://x.com" },
@@ -426,10 +406,11 @@
       { id: "WEB-04", cat: "WEB", sub: "Virtual Map & Dates", title: "NOWM Homepage & Map", url: "https://writingmarathon.com" }
     ];
 
-    // 4 First-Person Spatial Venues (including the new Streetcar interior)
     const SPACES = [
       {
         tag: "COURTYARD // POV",
+        sfxLabel: "SFX: WATER FOUNTAIN",
+        sfxType: "fountain",
         title: `Hotel Provincial <span class="italic text-brass-300">Courtyard</span>`,
         img: "https://commons.wikimedia.org/wiki/Special:FilePath/New_Orleans_-_French_Quarter_%22Hotel_Provincial_Courtyard%22_2019.jpg?width=1600",
         excerpt: "We meet under the brick arches and string lights, where the fountain keeps time while notebooks open for the first pages of the day.",
@@ -437,6 +418,8 @@
       },
       {
         tag: "PARLOR // READ-AROUND",
+        sfxLabel: "SFX: PARLOR ROOM TONE",
+        sfxType: "parlor",
         title: `BK House <span class="italic text-brass-300">Parlor</span>`,
         img: "https://commons.wikimedia.org/wiki/Special:FilePath/BK_Gardens,_French_Quarter,_New_Orleans.jpg?width=1600",
         excerpt: "When you sit in a circle of strangers and read what you just wrote, the room shifts. Everyone is simply a writer in good company.",
@@ -444,6 +427,8 @@
       },
       {
         tag: "DECATUR // STILLS",
+        sfxLabel: "SFX: BAR CHATTER",
+        sfxType: "bar",
         title: `Napoleon <span class="italic text-brass-300">House</span>`,
         img: "https://commons.wikimedia.org/wiki/Special:FilePath/Napoleon_House_New_Orleans_October_2014.jpg?width=1600",
         excerpt: "An afternoon in New Orleans is never just an hour—it is a little piece of eternity dropped into your hand, waiting for ink.",
@@ -451,8 +436,10 @@
       },
       {
         tag: "IN MOTION // INTERIOR POV",
+        sfxLabel: "SFX: STREETCAR RAILS",
+        sfxType: "streetcar",
         title: `Canal &amp; St. Charles <span class="italic text-brass-300">Streetcar</span>`,
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/New_Orleans_Streetcar_Interior.jpg?width=1600",
+        img: "https://images.unsplash.com/photo-1571893544028-06b07af6dade?auto=format&fit=crop&w=1800&q=85",
         excerpt: "Sunlight slats across the wooden bench, steel rails hum beneath the floor, and the whole avenue becomes a moving desk.",
         ids: ["WRT-14", "WRT-15", "WRT-16", "PDF-01"]
       }
@@ -463,12 +450,305 @@
     let currentMode = "SPACES";
     let currentSpace = 0;
     let isAudioOn = true;
-    let isVoiceOn = false;
+    let isVoiceOn = true;
+    let hasEntered = false;
+    let hasSpokenOnce = false;
     let hudTimer = null;
     let isVaultOpen = false;
     let isViewerOpen = false;
 
     const findAsset = (id) => ASSETS.find(a => a.id === id);
+
+    // =========================================================
+    // ONE-TIME SPLASH DISMISSAL (NEVER RE-SHOWS)
+    // =========================================================
+    function enterExperience() {
+      if (hasEntered) return;
+      hasEntered = true;
+      document.body.classList.add("has-entered");
+      const intro = document.getElementById("introOverlay");
+      setTimeout(() => { if (intro) intro.style.display = "none"; }, 900);
+      if (isVoiceOn && !hasSpokenOnce) {
+        hasSpokenOnce = true;
+        speakSpaceExcerpt();
+      }
+    }
+
+    // =========================================================
+    // HUMAN-LIKE VOICE SELECTION (WEB SPEECH API)
+    // =========================================================
+    let preferredVoice = null;
+
+    function pickBestVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) return;
+
+      const rank = [
+        v => /natural|neural|online/i.test(v.name) && /en-US|en-GB/i.test(v.lang),
+        v => /ava|allison|samantha|serena|aria|jenny|daniel|oliver/i.test(v.name) && /enhanced|premium/i.test(v.name),
+        v => /google us english|google uk english female|samantha|ava|karen|moira|tessa/i.test(v.name),
+        v => /en-US/i.test(v.lang),
+        v => /^en/i.test(v.lang)
+      ];
+
+      for (const test of rank) {
+        const match = voices.find(test);
+        if (match) { preferredVoice = match; return; }
+      }
+      preferredVoice = voices[0];
+    }
+
+    if ("speechSynthesis" in window) {
+      pickBestVoice();
+      window.speechSynthesis.onvoiceschanged = pickBestVoice;
+    }
+
+    function speakSpaceExcerpt() {
+      if (!("speechSynthesis" in window) || !isVoiceOn) return;
+      window.speechSynthesis.cancel();
+      if (!preferredVoice) pickBestVoice();
+      const text = SPACES[currentSpace]?.excerpt || "";
+      const utter = new SpeechSynthesisUtterance(text);
+      if (preferredVoice) utter.voice = preferredVoice;
+      utter.rate = 0.88;
+      utter.pitch = 0.96;
+      utter.volume = 0.92;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function updateVoiceUI() {
+      const btn = document.getElementById("voiceToggleBtn");
+      const dot = document.getElementById("voiceDot");
+      const label = document.getElementById("voiceLabel");
+      if (isVoiceOn) {
+        btn.classList.add("ar-glass-active");
+        dot.className = "w-1.5 h-1.5 rounded-full bg-brass-400 shadow-[0_0_8px_#e6c687]";
+        label.textContent = "VOICE ON";
+      } else {
+        btn.classList.remove("ar-glass-active");
+        dot.className = "w-1.5 h-1.5 rounded-full bg-ivory/40";
+        label.textContent = "VOICE OFF";
+      }
+    }
+
+    document.getElementById("voiceToggleBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      isVoiceOn = !isVoiceOn;
+      updateVoiceUI();
+      if (isVoiceOn) {
+        speakSpaceExcerpt();
+      } else if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    // =========================================================
+    // SPACE-SPECIFIC AMBIENT SFX (FOUNTAIN / PARLOR / BAR / RAIL)
+    // =========================================================
+    let audioCtx = null;
+    let masterGain = null;
+    let activeSfxNodes = [];
+
+    function stopSpaceSfx() {
+      activeSfxNodes.forEach(node => {
+        try { if (node.stop) node.stop(); } catch (e) {}
+        try { node.disconnect(); } catch (e) {}
+      });
+      activeSfxNodes = [];
+    }
+
+    function createNoiseBuffer(ctx, seconds = 3) {
+      const len = ctx.sampleRate * seconds;
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + white * 0.029;
+        b1 = 0.985 * b1 + white * 0.032;
+        b2 = 0.950 * b2 + white * 0.048;
+        data[i] = (b0 + b1 + b2 + white * 0.04) * 1.4;
+      }
+      return buf;
+    }
+
+    function startSpaceSfx(type) {
+      if (!audioCtx || !masterGain) return;
+      stopSpaceSfx();
+
+      const noiseBuf = createNoiseBuffer(audioCtx, 3);
+
+      if (type === "fountain") {
+        // Trickling water fountain shimmer
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuf;
+        src.loop = true;
+
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = 1150;
+        bp.Q.value = 0.55;
+
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.value = 420;
+
+        const g = audioCtx.createGain();
+        g.gain.value = 0.22;
+
+        const lfo = audioCtx.createOscillator();
+        const lfoG = audioCtx.createGain();
+        lfo.frequency.value = 2.4;
+        lfoG.gain.value = 220;
+        lfo.connect(lfoG);
+        lfoG.connect(bp.frequency);
+
+        src.connect(hp);
+        hp.connect(bp);
+        bp.connect(g);
+        g.connect(masterGain);
+
+        src.start();
+        lfo.start();
+        activeSfxNodes.push(src, lfo, bp, hp, g, lfoG);
+
+      } else if (type === "parlor") {
+        // Quiet historic parlor room tone + subtle air
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuf;
+        src.loop = true;
+
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 260;
+
+        const g = audioCtx.createGain();
+        g.gain.value = 0.14;
+
+        const osc = audioCtx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.value = 110;
+        const og = audioCtx.createGain();
+        og.gain.value = 0.04;
+
+        src.connect(lp);
+        lp.connect(g);
+        g.connect(masterGain);
+        osc.connect(og);
+        og.connect(masterGain);
+
+        src.start();
+        osc.start();
+        activeSfxNodes.push(src, osc, lp, g, og);
+
+      } else if (type === "bar") {
+        // Warm bar/cafe chatter bed (layered modulated murmur formants)
+        [340, 620, 980].forEach((freq, idx) => {
+          const src = audioCtx.createBufferSource();
+          src.buffer = noiseBuf;
+          src.loop = true;
+
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = freq;
+          bp.Q.value = 1.6;
+
+          const lfo = audioCtx.createOscillator();
+          const lfoG = audioCtx.createGain();
+          lfo.frequency.value = 0.45 + idx * 0.27;
+          lfoG.gain.value = freq * 0.22;
+          lfo.connect(lfoG);
+          lfoG.connect(bp.frequency);
+
+          const g = audioCtx.createGain();
+          g.gain.value = 0.16;
+
+          src.connect(bp);
+          bp.connect(g);
+          g.connect(masterGain);
+
+          src.start(0, idx * 0.7);
+          lfo.start();
+          activeSfxNodes.push(src, lfo, bp, g, lfoG);
+        });
+
+      } else if (type === "streetcar") {
+        // Low rolling rail rumble + wooden frame hum
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuf;
+        src.loop = true;
+
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 145;
+
+        const g = audioCtx.createGain();
+        g.gain.value = 0.32;
+
+        const osc = audioCtx.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.value = 52;
+        const og = audioCtx.createGain();
+        og.gain.value = 0.08;
+
+        src.connect(lp);
+        lp.connect(g);
+        g.connect(masterGain);
+        osc.connect(og);
+        og.connect(masterGain);
+
+        src.start();
+        osc.start();
+        activeSfxNodes.push(src, osc, lp, g, og);
+      }
+    }
+
+    function ensureAudioEngine() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.0001;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      if (isAudioOn) {
+        startSpaceSfx(SPACES[currentSpace]?.sfxType || "fountain");
+        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        masterGain.gain.exponentialRampToValueAtTime(0.45, audioCtx.currentTime + 0.9);
+      }
+    }
+
+    function updateAudioUI() {
+      const btn = document.getElementById("audioToggleBtn");
+      const dot = document.getElementById("audioDot");
+      const label = document.getElementById("audioLabel");
+      if (isAudioOn) {
+        btn.classList.add("ar-glass-active");
+        dot.className = "w-2 h-2 rounded-full bg-brass-400 shadow-[0_0_8px_#e6c687]";
+        label.textContent = "AUDIO";
+        document.querySelectorAll(".audio-card").forEach(c => c.classList.remove("wave-paused"));
+      } else {
+        btn.classList.remove("ar-glass-active");
+        dot.className = "w-2 h-2 rounded-full bg-ivory/40";
+        label.textContent = "MUTED";
+        document.querySelectorAll(".audio-card").forEach(c => c.classList.add("wave-paused"));
+      }
+    }
+
+    document.getElementById("audioToggleBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      isAudioOn = !isAudioOn;
+      if (isAudioOn) {
+        ensureAudioEngine();
+      } else if (masterGain && audioCtx) {
+        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        masterGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.4);
+      }
+      updateAudioUI();
+    });
 
     // Cross-fade full-bleed background perspective
     function updateSpaceVisual(index) {
@@ -495,48 +775,6 @@
         if (backdrop.complete) reveal();
       }, 120);
     }
-
-    // Spoken-word narration (Web Speech API)
-    function speakSpaceExcerpt() {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      if (!isVoiceOn) return;
-      const text = SPACES[currentSpace]?.excerpt || "";
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.rate = 0.9;
-      utter.pitch = 0.98;
-      utter.onend = () => {
-        isVoiceOn = false;
-        updateVoiceUI();
-      };
-      window.speechSynthesis.speak(utter);
-    }
-
-    function updateVoiceUI() {
-      const btn = document.getElementById("voiceToggleBtn");
-      const dot = document.getElementById("voiceDot");
-      const label = document.getElementById("voiceLabel");
-      if (isVoiceOn) {
-        btn.classList.add("ar-glass-active");
-        dot.className = "w-1.5 h-1.5 rounded-full bg-brass-400 shadow-[0_0_8px_#e6c687]";
-        label.textContent = "VOICE ON";
-      } else {
-        btn.classList.remove("ar-glass-active");
-        dot.className = "w-1.5 h-1.5 rounded-full bg-ivory/40";
-        label.textContent = "VOICE";
-      }
-    }
-
-    document.getElementById("voiceToggleBtn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      isVoiceOn = !isVoiceOn;
-      updateVoiceUI();
-      if (isVoiceOn) {
-        speakSpaceExcerpt();
-      } else if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-    });
 
     // In-site framed viewer modal
     const viewerOverlay = document.getElementById("viewerOverlay");
@@ -569,17 +807,23 @@
 
     // Idle HUD auto-show / auto-hide
     function revealHUD() {
+      enterExperience();
       document.body.classList.add("hud-visible");
       if (hudTimer) clearTimeout(hudTimer);
       if (!isVaultOpen && !isViewerOpen) {
         hudTimer = setTimeout(() => {
           document.body.classList.remove("hud-visible");
-        }, 3500);
+        }, 4000);
       }
     }
 
     ["pointermove", "pointerdown", "touchstart", "keydown", "wheel"].forEach(evt => {
-      window.addEventListener(evt, revealHUD, { passive: true });
+      window.addEventListener(evt, () => {
+        revealHUD();
+        if (isAudioOn && (!audioCtx || audioCtx.state === "suspended")) {
+          ensureAudioEngine();
+        }
+      }, { passive: true });
     });
 
     // Subtle first-person parallax
@@ -591,7 +835,6 @@
       videoStage.style.transform = `translate3d(${nx}%, ${ny}%, 0)`;
     }, { passive: true });
 
-    // AR glass card renderer (opens in-site framed viewer)
     function cardHTML(a, showWave = false) {
       return `
         <button type="button" data-asset-id="${a.id}"
@@ -625,9 +868,9 @@
       });
     }
 
-    // Render active landing mode
     function renderView() {
       const viewTag = document.getElementById("viewTag");
+      const sfxTag = document.getElementById("sfxTag");
       const viewTitle = document.getElementById("viewTitle");
       const spaceExcerpt = document.getElementById("spaceExcerpt");
       const spacePills = document.getElementById("spacePills");
@@ -636,16 +879,22 @@
       if (currentMode === "SPACES") {
         const s = SPACES[currentSpace];
         viewTag.textContent = s.tag;
+        sfxTag.textContent = s.sfxLabel;
+        sfxTag.classList.remove("hidden");
         viewTitle.innerHTML = s.title;
         spaceExcerpt.textContent = `“${s.excerpt}”`;
         spaceExcerpt.classList.remove("hidden");
         spacePills.classList.remove("hidden");
         activeCards.innerHTML = s.ids.map(id => cardHTML(findAsset(id))).join("");
         updateSpaceVisual(currentSpace);
-        if (isVoiceOn) speakSpaceExcerpt();
+        if (isAudioOn && audioCtx && audioCtx.state === "running") {
+          startSpaceSfx(s.sfxType);
+        }
+        if (isVoiceOn && hasEntered) speakSpaceExcerpt();
       } else {
         spaceExcerpt.classList.add("hidden");
         spacePills.classList.add("hidden");
+        sfxTag.classList.add("hidden");
         if (currentMode === "AUDIO") {
           viewTag.textContent = "SPATIAL AUDIO // 90.9 FM & PRX";
           viewTitle.innerHTML = `Audio <span class="italic text-brass-300">Archive</span>`;
@@ -699,7 +948,6 @@
       document.querySelector('.mode-btn[data-mode="SPACES"]').click();
     });
 
-    // Vault drawer
     const vaultOverlay = document.getElementById("vaultOverlay");
     let vaultFilter = "ALL";
     let vaultQuery = "";
@@ -770,113 +1018,6 @@
     document.getElementById("vaultSearch").addEventListener("input", (e) => {
       vaultQuery = e.target.value;
       renderVault();
-    });
-
-    // Web Audio API spatial courtyard soundscape
-    let audioCtx = null;
-    let masterGain = null;
-
-    function buildSpatialSoundscape() {
-      if (audioCtx) return;
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      masterGain = audioCtx.createGain();
-      masterGain.gain.value = 0.0001;
-      masterGain.connect(audioCtx.destination);
-
-      const droneFilter = audioCtx.createBiquadFilter();
-      droneFilter.type = "lowpass";
-      droneFilter.frequency.value = 280;
-      droneFilter.connect(masterGain);
-
-      [110, 164.81, 220, 246.94].forEach((freq, i) => {
-        const osc = audioCtx.createOscillator();
-        osc.type = i % 2 === 0 ? "sine" : "triangle";
-        osc.frequency.value = freq;
-        const g = audioCtx.createGain();
-        g.gain.value = i === 0 ? 0.11 : 0.035;
-        osc.connect(g);
-        g.connect(droneFilter);
-        osc.start();
-      });
-
-      const bufferSize = audioCtx.sampleRate * 3;
-      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const output = noiseBuffer.getChannelData(0);
-      let lastOut = 0.0;
-      for (let i = 0; i < bufferSize; i++) {
-        const white = Math.random() * 2 - 1;
-        output[i] = (lastOut + 0.02 * white) / 1.02;
-        lastOut = output[i];
-        output[i] *= 2.2;
-      }
-
-      const noiseSource = audioCtx.createBufferSource();
-      noiseSource.buffer = noiseBuffer;
-      noiseSource.loop = true;
-
-      const breezeFilter = audioCtx.createBiquadFilter();
-      breezeFilter.type = "bandpass";
-      breezeFilter.frequency.value = 420;
-      breezeFilter.Q.value = 0.85;
-
-      const breezeGain = audioCtx.createGain();
-      breezeGain.gain.value = 0.09;
-
-      noiseSource.connect(breezeFilter);
-      breezeFilter.connect(breezeGain);
-      breezeGain.connect(masterGain);
-      noiseSource.start();
-    }
-
-    function updateAudioUI() {
-      const dot = document.getElementById("audioDot");
-      const label = document.getElementById("audioLabel");
-      if (isAudioOn) {
-        dot.className = "w-2 h-2 rounded-full bg-brass-400 shadow-[0_0_8px_#e6c687]";
-        label.textContent = "AUDIO";
-        document.querySelectorAll(".audio-card").forEach(c => c.classList.remove("wave-paused"));
-      } else {
-        dot.className = "w-2 h-2 rounded-full bg-ivory/40";
-        label.textContent = "MUTED";
-        document.querySelectorAll(".audio-card").forEach(c => c.classList.add("wave-paused"));
-      }
-    }
-
-    async function tryStartDefaultAudio() {
-      if (!isAudioOn) return;
-      try {
-        buildSpatialSoundscape();
-        if (audioCtx.state === "suspended") await audioCtx.resume();
-        if (audioCtx.state === "running") {
-          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-          masterGain.gain.exponentialRampToValueAtTime(0.28, audioCtx.currentTime + 1.2);
-          updateAudioUI();
-        }
-      } catch (err) {}
-    }
-
-    window.addEventListener("load", tryStartDefaultAudio);
-    ["pointerdown", "click", "touchstart", "keydown"].forEach(evt => {
-      window.addEventListener(evt, () => {
-        if (isAudioOn && (!audioCtx || audioCtx.state === "suspended")) {
-          tryStartDefaultAudio();
-        }
-      }, { passive: true });
-    });
-
-    document.getElementById("audioToggleBtn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (!isAudioOn) {
-        isAudioOn = true;
-        tryStartDefaultAudio();
-      } else {
-        isAudioOn = false;
-        if (masterGain && audioCtx) {
-          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-          masterGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.45);
-        }
-      }
-      updateAudioUI();
     });
 
     const vid = document.getElementById("courtyardVideo");
