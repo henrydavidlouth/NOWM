@@ -79,7 +79,7 @@
       color: #f0d8a8;
     }
 
-    /* Minimum 44px touch target */
+    /* Minimum touch target */
     .tap-target {
       min-height: 36px;
       min-width: 36px;
@@ -141,14 +141,14 @@
       transform: translateY(0);
     }
 
-    /* Whisper-subtle corner pulse visible when HUD is suppressed */
+    /* Whisper-subtle idle cue visible when HUD is suppressed */
     @keyframes whisperPulse {
       0%, 100% { opacity: 0.16; transform: scale(1); }
       50% { opacity: 0.32; transform: scale(1.18); }
     }
     .whisper-cue {
-      opacity: 0.2;
-      transition: opacity 0.5s ease;
+      opacity: 0.85;
+      transition: opacity 0.7s ease;
     }
     .whisper-dot {
       animation: whisperPulse 4.2s ease-in-out infinite;
@@ -168,11 +168,17 @@
 <body class="bg-espresso-900 text-ivory selection:bg-brass-500/30 selection:text-brass-300">
 
   <!-- ========================================================= -->
-  <!-- WHISPER-SUBTLE IDLE CUE (ONLY VISIBLE ELEMENT ON LOAD)    -->
+  <!-- IMMERSIVE IDLE INTRO (ONLY VISIBLE ELEMENT ON LOAD)       -->
   <!-- ========================================================= -->
-  <div id="whisperCue" class="whisper-cue fixed bottom-5 right-5 z-40 flex items-center gap-2.5 select-none safe-bottom">
-    <span class="font-mono text-[9px] tracking-[0.28em] uppercase text-brass-300/70">TOUCH</span>
-    <span class="whisper-dot w-1.5 h-1.5 rounded-full bg-brass-300"></span>
+  <div id="introOverlay" class="whisper-cue fixed inset-0 z-30 flex flex-col items-center justify-center px-6 text-center pointer-events-none select-none">
+    <p class="font-mono text-[9px] tracking-[0.34em] uppercase text-brass-400/75 mb-3">New Orleans Writing Marathon</p>
+    <h2 id="introQuote" class="font-serif italic text-2xl sm:text-4xl max-w-2xl text-ivory/90 leading-snug drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
+      “I am a writer.”
+    </h2>
+    <p class="font-mono text-[9px] tracking-[0.26em] uppercase text-ivory/45 mt-4 flex items-center gap-2">
+      <span class="whisper-dot w-1.5 h-1.5 rounded-full bg-brass-300"></span>
+      <span>Touch to enter</span>
+    </p>
   </div>
 
   <!-- ========================================================= -->
@@ -186,25 +192,31 @@
       <span>NOWM</span>
     </button>
 
-    <!-- Right Controls: Audio + Vault Drawer -->
-    <div class="flex items-center gap-2">
+    <!-- Right Controls: Voice Narration + Ambient Audio + Vault Drawer -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="voiceToggleBtn" type="button" aria-label="Toggle spoken word narration"
+        class="ar-glass tap-target rounded-full px-3 sm:px-3.5 flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-ivory/85 cursor-pointer active:scale-95 transition-transform">
+        <span id="voiceDot" class="w-1.5 h-1.5 rounded-full bg-ivory/40"></span>
+        <span id="voiceLabel">VOICE</span>
+      </button>
+
       <button id="audioToggleBtn" type="button" aria-label="Toggle spatial audio ambience"
-        class="ar-glass ar-glass-active tap-target rounded-full px-3.5 sm:px-4 flex items-center gap-2 font-mono text-[11px] tracking-[0.16em] uppercase text-ivory cursor-pointer active:scale-95 transition-transform">
+        class="ar-glass ar-glass-active tap-target rounded-full px-3 sm:px-4 flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-ivory cursor-pointer active:scale-95 transition-transform">
         <span id="audioDot" class="w-2 h-2 rounded-full bg-brass-400 shadow-[0_0_8px_#e6c687]"></span>
-        <span id="audioLabel">AUDIO ON</span>
+        <span id="audioLabel">AUDIO</span>
       </button>
 
       <button id="openVaultBtn" type="button" aria-label="Open asset vault"
-        class="ar-glass ar-glass-active tap-target rounded-full px-3.5 sm:px-4 flex items-center gap-2 font-mono text-[11px] tracking-[0.16em] uppercase cursor-pointer active:scale-95 transition-transform">
+        class="ar-glass ar-glass-active tap-target rounded-full px-3 sm:px-4 flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase cursor-pointer active:scale-95 transition-transform">
         <span>VAULT</span>
         <span class="opacity-60">&middot;</span>
-        <span>36</span>
+        <span id="vaultBadgeCount">54</span>
       </button>
     </div>
   </header>
 
   <!-- ========================================================= -->
-  <!-- FULL-BLEED 100dvh COURTYARD VIDEO LANDING                 -->
+  <!-- FULL-BLEED 100dvh SPATIAL STAGE                           -->
   <!-- ========================================================= -->
   <main class="relative w-full h-[100dvh] overflow-hidden flex flex-col justify-between">
 
@@ -215,7 +227,6 @@
         class="absolute inset-0 w-full h-full object-cover opacity-85 transition-opacity duration-700"
         autoplay muted loop playsinline preload="auto"
         poster="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1800&q=80">
-        <!-- Atmospheric French Quarter / historic courtyard & architecture loop -->
         <source src="https://assets.mixkit.co/videos/preview/mixkit-courtyard-of-an-old-building-with-a-fountain-42934-large.mp4" type="video/mp4" />
         <source src="https://assets.mixkit.co/videos/preview/mixkit-narrow-street-in-a-historic-city-at-night-41573-large.mp4" type="video/mp4" />
       </video>
@@ -232,16 +243,18 @@
     </div>
 
     <!-- Center-Bottom Active AR Content (SUPPRESSED UNTIL INTERACTION) -->
-    <div class="hud-chrome relative z-10 mt-auto w-full max-w-6xl mx-auto px-4 sm:px-6 pb-4 sm:pb-6 flex flex-col gap-4">
+    <div class="hud-chrome relative z-10 mt-auto w-full max-w-6xl mx-auto px-4 sm:px-6 pb-4 sm:pb-6 flex flex-col gap-3.5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <div id="viewTag" class="font-mono text-[10px] tracking-[0.22em] uppercase text-brass-400 mb-1">COURTYARD // POV</div>
           <h1 id="viewTitle" class="font-serif text-3xl sm:text-5xl text-ivory leading-none tracking-tight">Hotel Provincial <span class="italic text-brass-300">Courtyard</span></h1>
+          <p id="spaceExcerpt" class="font-serif italic text-sm sm:text-base text-ivory/75 max-w-xl mt-2 leading-snug"></p>
         </div>
         <div id="spacePills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button type="button" data-space="0" class="space-btn ar-glass ar-glass-active tap-target rounded-full px-3 font-mono text-[9px] tracking-[0.14em] uppercase whitespace-nowrap cursor-pointer">PROVINCIAL</button>
           <button type="button" data-space="1" class="space-btn ar-glass tap-target rounded-full px-3 font-mono text-[9px] tracking-[0.14em] uppercase text-ivory/80 whitespace-nowrap cursor-pointer">BK HOUSE</button>
           <button type="button" data-space="2" class="space-btn ar-glass tap-target rounded-full px-3 font-mono text-[9px] tracking-[0.14em] uppercase text-ivory/80 whitespace-nowrap cursor-pointer">NAPOLEON</button>
+          <button type="button" data-space="3" class="space-btn ar-glass tap-target rounded-full px-3 font-mono text-[9px] tracking-[0.14em] uppercase text-ivory/80 whitespace-nowrap cursor-pointer">STREETCAR</button>
         </div>
       </div>
 
@@ -250,23 +263,23 @@
       <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar safe-bottom pt-1">
         <button type="button" data-mode="SPACES"
           class="mode-btn ar-glass ar-glass-active tap-target rounded-full px-3 font-mono text-[9.5px] tracking-[0.14em] uppercase whitespace-nowrap cursor-pointer flex-shrink-0">
-          SPACES &middot; 3
+          SPACES &middot; 4
         </button>
         <button type="button" data-mode="AUDIO"
           class="mode-btn ar-glass tap-target rounded-full px-3 font-mono text-[9.5px] tracking-[0.14em] uppercase text-ivory/85 whitespace-nowrap cursor-pointer flex-shrink-0">
-          AUDIO &middot; 5
+          AUDIO &middot; 14
         </button>
         <button type="button" data-mode="VIDEO"
           class="mode-btn ar-glass tap-target rounded-full px-3 font-mono text-[9.5px] tracking-[0.14em] uppercase text-ivory/85 whitespace-nowrap cursor-pointer flex-shrink-0">
-          VIDEO &middot; 6
+          VIDEO &middot; 8
         </button>
         <button type="button" data-mode="WRITING"
           class="mode-btn ar-glass tap-target rounded-full px-3 font-mono text-[9.5px] tracking-[0.14em] uppercase text-ivory/85 whitespace-nowrap cursor-pointer flex-shrink-0">
-          WRITING &middot; 14
+          WRITING &middot; 20
         </button>
         <button type="button" data-mode="WEB"
           class="mode-btn ar-glass tap-target rounded-full px-3 font-mono text-[9.5px] tracking-[0.14em] uppercase text-ivory/85 whitespace-nowrap cursor-pointer flex-shrink-0">
-          WEB &amp; IMG &middot; 9
+          WEB &amp; IMG &middot; 13
         </button>
       </nav>
 
@@ -284,15 +297,12 @@
   </main>
 
   <!-- ========================================================= -->
-  <!-- SLIDE-OVER / FULL-SCREEN ASSET VAULT (ALL 36 ASSETS)      -->
+  <!-- SLIDE-OVER / FULL-SCREEN ASSET VAULT                      -->
   <!-- ========================================================= -->
   <div id="vaultOverlay" class="fixed inset-0 z-[60] hidden">
-    <!-- Backdrop -->
     <div id="vaultBackdrop" class="absolute inset-0 bg-espresso-950/85 backdrop-blur-md"></div>
 
-    <!-- Drawer Panel -->
     <aside class="relative ml-auto w-full max-w-4xl h-[100dvh] bg-espresso-900 border-l border-brass-500/25 flex flex-col">
-      <!-- Drawer Header -->
       <div class="safe-top px-4 sm:px-6 pb-4 border-b border-brass-500/20 flex items-center justify-between gap-3">
         <div>
           <div class="font-mono text-[10px] tracking-[0.22em] uppercase text-brass-400">MASTER ARCHIVE</div>
@@ -304,62 +314,93 @@
         </button>
       </div>
 
-      <!-- Filter Pills & Search -->
       <div class="px-4 sm:px-6 py-3 border-b border-brass-500/15 space-y-2.5 bg-espresso-950/60">
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="vaultFilters">
           <button type="button" data-filter="ALL" class="filter-btn tap-target rounded-full px-4 font-mono text-[11px] tracking-[0.14em] uppercase bg-brass-500 text-espresso-950 font-semibold whitespace-nowrap cursor-pointer">ALL</button>
           <button type="button" data-filter="AUDIO" class="filter-btn tap-target rounded-full px-4 font-mono text-[11px] tracking-[0.14em] uppercase border border-brass-500/30 text-ivory/80 whitespace-nowrap cursor-pointer">AUDIO</button>
           <button type="button" data-filter="VIDEO" class="filter-btn tap-target rounded-full px-4 font-mono text-[11px] tracking-[0.14em] uppercase border border-brass-500/30 text-ivory/80 whitespace-nowrap cursor-pointer">VIDEO</button>
           <button type="button" data-filter="WRITING" class="filter-btn tap-target rounded-full px-4 font-mono text-[11px] tracking-[0.14em] uppercase border border-brass-500/30 text-ivory/80 whitespace-nowrap cursor-pointer">WRITING</button>
-          <button type="button" data-filter="WEB" class="filter-btn tap-target rounded-full px-4 font-mono text-[11px] tracking-[0.14em] uppercase border border-brass-500/30 text-ivory/80 whitespace-nowrap cursor-pointer">WEB</button>
+          <button type="button" data-filter="WEB" class="filter-btn tap-target rounded-full px-4 font-mono text-[11px] tracking-[0.14em] uppercase border border-brass-500/30 text-ivory/80 whitespace-nowrap cursor-pointer">WEB &amp; IMG</button>
         </div>
 
         <div class="flex items-center gap-3">
           <input id="vaultSearch" type="search" placeholder="Search ID, title, format..."
             class="flex-1 tap-target rounded-full bg-espresso-900 border border-brass-500/30 px-4 font-mono text-xs text-ivory placeholder:text-ivory/40 focus:outline-none focus:border-brass-400" />
-          <span id="vaultCount" class="font-mono text-[11px] tracking-[0.14em] text-brass-400 whitespace-nowrap">36 / 36</span>
+          <span id="vaultCount" class="font-mono text-[11px] tracking-[0.14em] text-brass-400 whitespace-nowrap"></span>
         </div>
       </div>
 
-      <!-- Vault Asset List (Asset_ID, Short Title, Sub_Format only) -->
-      <div id="vaultList" class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 safe-bottom content-start">
-        <!-- Populated dynamically by JS -->
-      </div>
+      <div id="vaultList" class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 safe-bottom content-start"></div>
     </aside>
   </div>
 
   <!-- ========================================================= -->
-  <!-- JAVASCRIPT: DATA, MODES, VAULT & WEB AUDIO DRONE          -->
+  <!-- IN-SITE FRAMED VIEWER MODAL (NEVER LEAVE THE SITE)        -->
   <!-- ========================================================= -->
+  <div id="viewerOverlay" class="fixed inset-0 z-[70] hidden flex-col bg-espresso-950/92 backdrop-blur-lg p-3 sm:p-6">
+    <div class="flex items-center justify-between gap-3 px-4 py-3 bg-espresso-900 border border-brass-500/30 border-b-0 rounded-t-xl">
+      <div class="min-w-0">
+        <span id="viewerId" class="font-mono text-[10px] tracking-[0.18em] text-brass-400 mr-2"></span>
+        <span id="viewerTitle" class="font-serif text-lg text-ivory truncate"></span>
+      </div>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <a id="viewerExternal" href="#" target="_blank" rel="noopener noreferrer"
+          class="ar-glass tap-target rounded-full px-3.5 flex items-center font-mono text-[10px] tracking-[0.14em] uppercase text-ivory/85 hover:text-brass-300">
+          OPEN IN TAB &nearr;
+        </a>
+        <button id="closeViewerBtn" type="button"
+          class="ar-glass ar-glass-active tap-target rounded-full px-3.5 font-mono text-[10px] tracking-[0.14em] uppercase cursor-pointer">
+          CLOSE &times;
+        </button>
+      </div>
+    </div>
+    <iframe id="viewerFrame" title="NOWM Framed Asset" allow="autoplay; encrypted-media; fullscreen"
+      class="flex-1 w-full bg-espresso-950 border border-brass-500/30 rounded-b-xl"></iframe>
+  </div>
+
   <script>
-    // Complete 36-asset dataset (concise titles & sub-formats for fast scannability)
     const ASSETS = [
-      // Audio (5)
-      { id: "AUD-01", cat: "AUDIO", sub: "Podcast / MP3", title: "NWP Radio: Writing in Good Company", url: "https://podcast.show" },
+      // Audio (14)
+      { id: "AUD-01", cat: "AUDIO", sub: "Spotify Episode", title: "NWP Radio: Writing in Good Company (2015)", url: "https://open.spotify.com/episode/2ccSyQJst7Y2u1wzmWnrYW", embedUrl: "https://open.spotify.com/embed/episode/2ccSyQJst7Y2u1wzmWnrYW" },
       { id: "AUD-02", cat: "AUDIO", sub: "Broadcast Portal", title: "KSLU 90.9 FM Station Portal", url: "https://google.com" },
       { id: "AUD-03", cat: "AUDIO", sub: "Syndication Catalog", title: "PRX Exchange KSLU Catalog", url: "https://prx.org" },
       { id: "AUD-04", cat: "AUDIO", sub: "Podcast Stream", title: "NWP Radio: Celebrating NOWM", url: "https://amazon.com.mx" },
       { id: "AUD-05", cat: "AUDIO", sub: "PRX Index 2016", title: "PRX KSLU Catalog Page 6", url: "https://prx.org" },
+      { id: "AUD-06", cat: "AUDIO", sub: "PRX Episode · 2019", title: "NOWM Marathon Audio — 2019", url: "https://exchange.prx.org/pieces/585775?m=false" },
+      { id: "AUD-07", cat: "AUDIO", sub: "PRX Episode · 2017", title: "NOWM Marathon Audio — 2017", url: "https://exchange.prx.org/pieces/585774?m=false" },
+      { id: "AUD-08", cat: "AUDIO", sub: "PRX Episode · 2016", title: "NOWM Marathon Audio — 2016", url: "https://exchange.prx.org/pieces/585770?m=false" },
+      { id: "AUD-09", cat: "AUDIO", sub: "PRX Episode · 2015", title: "NOWM Marathon Audio — 2015", url: "https://exchange.prx.org/pieces/585757?m=false" },
+      { id: "AUD-10", cat: "AUDIO", sub: "PRX Episode · 2014", title: "NOWM Marathon Audio — 2014", url: "https://exchange.prx.org/pieces/585756?m=false" },
+      { id: "AUD-11", cat: "AUDIO", sub: "PRX Episode · 2012", title: "NOWM Marathon Audio — 2012", url: "https://exchange.prx.org/pieces/585754?m=false" },
+      { id: "AUD-12", cat: "AUDIO", sub: "PRX Episode · 2011", title: "NOWM Marathon Audio — 2011", url: "https://exchange.prx.org/pieces/585752?m=false" },
+      { id: "AUD-13", cat: "AUDIO", sub: "PRX Episode · 2007", title: "NOWM Marathon Audio — 2007", url: "https://exchange.prx.org/pieces/585749?m=false" },
+      { id: "AUD-14", cat: "AUDIO", sub: "PRX Episode · 2006", title: "NOWM Marathon Audio — 2006", url: "https://exchange.prx.org/pieces/585743?m=false" },
 
-      // Video (6)
-      { id: "VID-01", cat: "VIDEO", sub: "Talking Head Clip", title: "Richard Louth Kickoff · BK House", url: "https://instagram.com" },
+      // Video (8)
+      { id: "VID-01", cat: "VIDEO", sub: "Talking Head Clip", title: "Richard Louth Kickoff · BK House", url: "https://www.instagram.com/neworleanswritingmarathon/?ig_mid=1069B6CA-1E13-4160-BC84-03514EBE3171&utm_source=igweb" },
       { id: "VID-02", cat: "VIDEO", sub: "Courtyard POV", title: "Hotel Provincial Walkthrough", url: "https://youtube.com" },
       { id: "VID-03", cat: "VIDEO", sub: "Parlor POV Reel", title: "BK House Parlor & Garden", url: "https://instagram.com" },
       { id: "VID-04", cat: "VIDEO", sub: "Webinar Panel", title: "NWP Writing Marathons Panel", url: "https://nwp.org" },
       { id: "VID-05", cat: "VIDEO", sub: "Live Event Reel", title: "NOWM Live Speaker Reel 2024", url: "https://facebook.com" },
       { id: "VID-06", cat: "VIDEO", sub: "Participant POV", title: "Holly J. Mayes Reading 2025", url: "https://facebook.com" },
+      { id: "VID-07", cat: "VIDEO", sub: "Facebook Reels Hub", title: "NOWM Official Facebook Videos", url: "https://www.facebook.com/@writingmarathon/?hr=1&wtsid=rdr_0sIbzWtPjqsvZ1afh&refsrc=deprecated&_rdr" },
+      { id: "VID-08", cat: "VIDEO", sub: "Instagram Reels Hub", title: "NOWM Official Instagram Reels", url: "https://www.instagram.com/neworleanswritingmarathon/?ig_mid=1069B6CA-1E13-4160-BC84-03514EBE3171&utm_source=igweb" },
 
-      // Image (5) -> grouped under WEB filter
+      // Images (9) -> WEB filter
       { id: "IMG-01", cat: "WEB", sub: "Venue Photography", title: "Hotel Provincial Retreats Page", url: "https://writingmarathon.com" },
-      { id: "IMG-02", cat: "WEB", sub: "Photo Albums", title: "NOWM Facebook Albums & Flyers", url: "https://facebook.com" },
+      { id: "IMG-02", cat: "WEB", sub: "Photo Albums", title: "NOWM Facebook Albums & Flyers", url: "https://www.facebook.com/@writingmarathon/?hr=1&wtsid=rdr_0sIbzWtPjqsvZ1afh&refsrc=deprecated&_rdr" },
       { id: "IMG-03", cat: "WEB", sub: "Media Stream", title: "NOWM X/Twitter Media Tab", url: "https://x.com" },
       { id: "IMG-04", cat: "WEB", sub: "Venue Stills", title: "Napoleon House Gallery", url: "https://napoleonhouse.com" },
       { id: "IMG-05", cat: "WEB", sub: "Venue Stills", title: "Cafe du Monde Landmark", url: "https://cafedumonde.com" },
+      { id: "IMG-06", cat: "WEB", sub: "Event Photo Archive", title: "FQJ — Tennessee Williams Photo Set", url: "https://www.frenchquarterjournal.com/archives/the-new-orleans-writing-marathon-tennessee-williams-festival" },
+      { id: "IMG-07", cat: "WEB", sub: "Event Photo Archive", title: "Where Y'at — NOWM Photo Set", url: "https://www.whereyat.com/new-orleans-writing-marathon" },
+      { id: "IMG-08", cat: "WEB", sub: "Facebook Stills", title: "NOWM Tagged Location Photos", url: "https://www.facebook.com/@writingmarathon/?hr=1&wtsid=rdr_0sIbzWtPjqsvZ1afh&refsrc=deprecated&_rdr" },
+      { id: "IMG-09", cat: "WEB", sub: "Instagram Grid", title: "NOWM Official Photo Grid", url: "https://www.instagram.com/neworleanswritingmarathon/?ig_mid=1069B6CA-1E13-4160-BC84-03514EBE3171&utm_source=igweb" },
 
-      // Writing & PDFs (14)
+      // Writing, Testimonials & PDFs (20)
       { id: "WRT-01", cat: "WRITING", sub: "Rules & Prompts PDF", title: "Official Marathon Handout", url: "https://pcdn.co" },
       { id: "WRT-02", cat: "WRITING", sub: "Essay & Samples", title: "NOWM as Model (Richard Louth)", url: "https://nwp.org" },
-      { id: "WRT-03", cat: "WRITING", sub: "Retrospective Essay", title: "NOWM & Writing World (Assay)", url: "https://assayjournal.com" },
+      { id: "WRT-03", cat: "WRITING", sub: "Essay & Excerpts", title: "NOWM & Writing World (Assay)", url: "https://www.assayjournal.com/richard-louth-the-new-orleans-writing-marathon-and-the-writing-world-12.html" },
       { id: "WRT-04", cat: "WRITING", sub: "PDF Anthologies", title: "SLWP Writes! Archive", url: "https://southeastern.edu" },
       { id: "WRT-05", cat: "WRITING", sub: "Attendee Recap", title: "BK House & Napoleon House Post", url: "https://facebook.com" },
       { id: "WRT-06", cat: "WRITING", sub: "Blog Essay", title: "Ashes on the Water (2019)", url: "https://wordpress.com" },
@@ -367,7 +408,13 @@
       { id: "WRT-08", cat: "WRITING", sub: "Medium Feed", title: "Deep Creative Dive (3-Day)", url: "https://medium.com" },
       { id: "WRT-09", cat: "WRITING", sub: "NWP News Feature", title: "Teachers Invigorated · SLWP", url: "https://nwp.org" },
       { id: "WRT-10", cat: "WRITING", sub: "Leader Guide PDF", title: "Guide for Marathon Leaders", url: "https://nwp.org" },
-      { id: "PDF-01", cat: "WRITING", sub: "PDF Anthology", title: "SLWP Writes! 2009", url: "https://southeastern.edu" },
+      { id: "WRT-11", cat: "WRITING", sub: "Testimonial & Copy", title: "FQJ — Tennessee Williams Fest", url: "https://www.frenchquarterjournal.com/archives/the-new-orleans-writing-marathon-tennessee-williams-festival" },
+      { id: "WRT-12", cat: "WRITING", sub: "Testimonial & Copy", title: "Where Y'at — NOWM Feature", url: "https://www.whereyat.com/new-orleans-writing-marathon" },
+      { id: "WRT-13", cat: "WRITING", sub: "La Lit 36.1", title: "Antipode — Literary Excerpt", url: "https://www.louisianaliterature.org/antipode/" },
+      { id: "WRT-14", cat: "WRITING", sub: "La Lit 36.1", title: "Nocturne for Tonnage", url: "https://www.louisianaliterature.org/nocturne-for-tonnage/" },
+      { id: "WRT-15", cat: "WRITING", sub: "La Lit 36.1", title: "Poem for Katie, Queen of Ohio 44", url: "https://www.louisianaliterature.org/poem-for-katie-queen-of-ohio-44/" },
+      { id: "WRT-16", cat: "WRITING", sub: "La Lit 36.1", title: "The Door — Literary Excerpt", url: "https://www.louisianaliterature.org/the-door/" },
+      { id: "PDF-01", cat: "WRITING", sub: "PDF Anthology", title: "SLWP Writes! 2009 Anthology", url: "https://www.southeastern.edu/wp-content/uploads/omni-misc-files/acad_research/programs/slwp/slwpwrites/slwp_writes_antholog/slwp_writes_2009.pdf" },
       { id: "PDF-02", cat: "WRITING", sub: "PDF Anthology", title: "SLWP Writes! 2014", url: "https://southeastern.edu" },
       { id: "PDF-03", cat: "WRITING", sub: "PDF Anthology", title: "SLWP Writes! 2015", url: "https://southeastern.edu" },
       { id: "PDF-04", cat: "WRITING", sub: "PDF Newsletter", title: "SLWP 2009 Newsletter", url: "http://southeastern.edu" },
@@ -379,29 +426,51 @@
       { id: "WEB-04", cat: "WEB", sub: "Virtual Map & Dates", title: "NOWM Homepage & Map", url: "https://writingmarathon.com" }
     ];
 
-    // 3 Courtyard Spaces
+    // 4 First-Person Spatial Venues (including the new Streetcar interior)
     const SPACES = [
       {
         tag: "COURTYARD // POV",
         title: `Hotel Provincial <span class="italic text-brass-300">Courtyard</span>`,
         img: "https://commons.wikimedia.org/wiki/Special:FilePath/New_Orleans_-_French_Quarter_%22Hotel_Provincial_Courtyard%22_2019.jpg?width=1600",
-        ids: ["VID-02", "IMG-01", "WRT-02", "AUD-04"]
+        excerpt: "We meet under the brick arches and string lights, where the fountain keeps time while notebooks open for the first pages of the day.",
+        ids: ["VID-02", "IMG-01", "WRT-03", "AUD-01"]
       },
       {
         tag: "PARLOR // READ-AROUND",
         title: `BK House <span class="italic text-brass-300">Parlor</span>`,
         img: "https://commons.wikimedia.org/wiki/Special:FilePath/BK_Gardens,_French_Quarter,_New_Orleans.jpg?width=1600",
-        ids: ["VID-01", "VID-03", "AUD-01", "WRT-05"]
+        excerpt: "When you sit in a circle of strangers and read what you just wrote, the room shifts. Everyone is simply a writer in good company.",
+        ids: ["VID-01", "VID-03", "AUD-06", "WRT-11"]
       },
       {
         tag: "DECATUR // STILLS",
         title: `Napoleon <span class="italic text-brass-300">House</span>`,
         img: "https://commons.wikimedia.org/wiki/Special:FilePath/Napoleon_House_New_Orleans_October_2014.jpg?width=1600",
-        ids: ["IMG-04", "IMG-05", "WRT-07", "AUD-02"]
+        excerpt: "An afternoon in New Orleans is never just an hour—it is a little piece of eternity dropped into your hand, waiting for ink.",
+        ids: ["IMG-04", "IMG-07", "WRT-13", "AUD-09"]
+      },
+      {
+        tag: "IN MOTION // INTERIOR POV",
+        title: `Canal &amp; St. Charles <span class="italic text-brass-300">Streetcar</span>`,
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/New_Orleans_Streetcar_Interior.jpg?width=1600",
+        excerpt: "Sunlight slats across the wooden bench, steel rails hum beneath the floor, and the whole avenue becomes a moving desk.",
+        ids: ["WRT-14", "WRT-15", "WRT-16", "PDF-01"]
       }
     ];
 
-    // Cross-fade the full-bleed background perspective to match the active venue
+    document.getElementById("vaultBadgeCount").textContent = ASSETS.length;
+
+    let currentMode = "SPACES";
+    let currentSpace = 0;
+    let isAudioOn = true;
+    let isVoiceOn = false;
+    let hudTimer = null;
+    let isVaultOpen = false;
+    let isViewerOpen = false;
+
+    const findAsset = (id) => ASSETS.find(a => a.id === id);
+
+    // Cross-fade full-bleed background perspective
     function updateSpaceVisual(index) {
       const s = SPACES[index];
       const backdrop = document.getElementById("spaceBackdrop");
@@ -413,7 +482,6 @@
         if (video) video.style.opacity = "0";
       };
 
-      // If switching to the same image or it's already cached, reveal immediately
       if (backdrop.src === s.img) {
         reveal();
         return;
@@ -424,31 +492,89 @@
         backdrop.onload = reveal;
         backdrop.onerror = reveal;
         backdrop.src = s.img;
-        if (backdrop.complete) {
-          reveal();
-        }
+        if (backdrop.complete) reveal();
       }, 120);
     }
 
-    let currentMode = "SPACES";
-    let currentSpace = 0;
-    // Spatial audio defaults to ON
-    let isAudioOn = true;
-    let hudTimer = null;
-    let isVaultOpen = false;
+    // Spoken-word narration (Web Speech API)
+    function speakSpaceExcerpt() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      if (!isVoiceOn) return;
+      const text = SPACES[currentSpace]?.excerpt || "";
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 0.9;
+      utter.pitch = 0.98;
+      utter.onend = () => {
+        isVoiceOn = false;
+        updateVoiceUI();
+      };
+      window.speechSynthesis.speak(utter);
+    }
 
-    const findAsset = (id) => ASSETS.find(a => a.id === id);
+    function updateVoiceUI() {
+      const btn = document.getElementById("voiceToggleBtn");
+      const dot = document.getElementById("voiceDot");
+      const label = document.getElementById("voiceLabel");
+      if (isVoiceOn) {
+        btn.classList.add("ar-glass-active");
+        dot.className = "w-1.5 h-1.5 rounded-full bg-brass-400 shadow-[0_0_8px_#e6c687]";
+        label.textContent = "VOICE ON";
+      } else {
+        btn.classList.remove("ar-glass-active");
+        dot.className = "w-1.5 h-1.5 rounded-full bg-ivory/40";
+        label.textContent = "VOICE";
+      }
+    }
 
-    // =========================================================
-    // IDLE HUD AUTO-SHOW / AUTO-HIDE (3s INACTIVITY)
-    // =========================================================
+    document.getElementById("voiceToggleBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      isVoiceOn = !isVoiceOn;
+      updateVoiceUI();
+      if (isVoiceOn) {
+        speakSpaceExcerpt();
+      } else if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    // In-site framed viewer modal
+    const viewerOverlay = document.getElementById("viewerOverlay");
+    const viewerFrame = document.getElementById("viewerFrame");
+
+    function openInSiteViewer(asset) {
+      isViewerOpen = true;
+      if (hudTimer) clearTimeout(hudTimer);
+      document.getElementById("viewerId").textContent = asset.id;
+      document.getElementById("viewerTitle").textContent = asset.title;
+      document.getElementById("viewerExternal").href = asset.url;
+      viewerFrame.src = asset.embedUrl || asset.url;
+      viewerOverlay.classList.remove("hidden");
+      viewerOverlay.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeInSiteViewer() {
+      isViewerOpen = false;
+      viewerOverlay.classList.add("hidden");
+      viewerOverlay.classList.remove("flex");
+      viewerFrame.src = "about:blank";
+      if (!isVaultOpen) {
+        document.body.style.overflow = "";
+        revealHUD();
+      }
+    }
+
+    document.getElementById("closeViewerBtn").addEventListener("click", closeInSiteViewer);
+
+    // Idle HUD auto-show / auto-hide
     function revealHUD() {
       document.body.classList.add("hud-visible");
       if (hudTimer) clearTimeout(hudTimer);
-      if (!isVaultOpen) {
+      if (!isVaultOpen && !isViewerOpen) {
         hudTimer = setTimeout(() => {
           document.body.classList.remove("hud-visible");
-        }, 3000);
+        }, 3500);
       }
     }
 
@@ -456,7 +582,7 @@
       window.addEventListener(evt, revealHUD, { passive: true });
     });
 
-    // Subtle first-person parallax on pointer move
+    // Subtle first-person parallax
     const videoStage = document.getElementById("videoStage");
     window.addEventListener("pointermove", (e) => {
       if (e.pointerType === "touch") return;
@@ -465,12 +591,12 @@
       videoStage.style.transform = `translate3d(${nx}%, ${ny}%, 0)`;
     }, { passive: true });
 
-    // Compact AR glass card renderer
+    // AR glass card renderer (opens in-site framed viewer)
     function cardHTML(a, showWave = false) {
       return `
-        <a href="${a.url}" target="_blank" rel="noopener noreferrer"
-           class="ar-glass tap-target rounded-lg px-3 py-2 flex flex-col justify-between gap-1 active:scale-[0.98] transition-transform ${showWave && !isAudioOn ? 'wave-paused' : ''} ${showWave ? 'audio-card' : ''}">
-          <div class="flex items-center justify-between gap-2">
+        <button type="button" data-asset-id="${a.id}"
+           class="asset-trigger text-left ar-glass tap-target rounded-lg px-3 py-2 flex flex-col justify-between gap-1 active:scale-[0.98] transition-transform cursor-pointer ${showWave && !isAudioOn ? 'wave-paused' : ''} ${showWave ? 'audio-card' : ''}">
+          <div class="flex items-center justify-between gap-2 w-full">
             <span class="font-mono text-[9px] tracking-[0.16em] text-brass-400">${a.id}</span>
             <span class="font-mono text-[9px] text-ivory/50 uppercase">${a.sub}</span>
           </div>
@@ -481,18 +607,29 @@
               ).join("")}
             </div>
           ` : ''}
-          <div class="flex items-end justify-between gap-2">
+          <div class="flex items-end justify-between gap-2 w-full">
             <span class="font-serif text-[15px] leading-tight text-ivory line-clamp-1">${a.title}</span>
             <span class="font-mono text-[10px] text-brass-300 flex-shrink-0">&nearr;</span>
           </div>
-        </a>
+        </button>
       `;
+    }
+
+    function bindAssetTriggers(container) {
+      container.querySelectorAll(".asset-trigger").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const asset = findAsset(btn.dataset.assetId);
+          if (asset) openInSiteViewer(asset);
+        });
+      });
     }
 
     // Render active landing mode
     function renderView() {
       const viewTag = document.getElementById("viewTag");
       const viewTitle = document.getElementById("viewTitle");
+      const spaceExcerpt = document.getElementById("spaceExcerpt");
       const spacePills = document.getElementById("spacePills");
       const activeCards = document.getElementById("activeCards");
 
@@ -500,33 +637,36 @@
         const s = SPACES[currentSpace];
         viewTag.textContent = s.tag;
         viewTitle.innerHTML = s.title;
+        spaceExcerpt.textContent = `“${s.excerpt}”`;
+        spaceExcerpt.classList.remove("hidden");
         spacePills.classList.remove("hidden");
         activeCards.innerHTML = s.ids.map(id => cardHTML(findAsset(id))).join("");
         updateSpaceVisual(currentSpace);
-      } else if (currentMode === "AUDIO") {
-        viewTag.textContent = "SPATIAL AUDIO // 90.9 FM";
-        viewTitle.innerHTML = `Audio <span class="italic text-brass-300">Research</span>`;
-        spacePills.classList.add("hidden");
-        activeCards.innerHTML = ASSETS.filter(a => a.cat === "AUDIO").map(a => cardHTML(a, true)).join("");
-      } else if (currentMode === "VIDEO") {
-        viewTag.textContent = "FIRST-PERSON // REELS";
-        viewTitle.innerHTML = `Video <span class="italic text-brass-300">POVs</span>`;
-        spacePills.classList.add("hidden");
-        activeCards.innerHTML = ASSETS.filter(a => a.cat === "VIDEO").map(a => cardHTML(a)).join("");
-      } else if (currentMode === "WRITING") {
-        viewTag.textContent = "ESSAYS & ANTHOLOGIES";
-        viewTitle.innerHTML = `Writings <span class="italic text-brass-300">&amp; PDFs</span>`;
-        spacePills.classList.add("hidden");
-        activeCards.innerHTML = ASSETS.filter(a => a.cat === "WRITING").map(a => cardHTML(a)).join("");
+        if (isVoiceOn) speakSpaceExcerpt();
       } else {
-        viewTag.textContent = "HUBS & VENUE STILLS";
-        viewTitle.innerHTML = `Web <span class="italic text-brass-300">&amp; Imagery</span>`;
+        spaceExcerpt.classList.add("hidden");
         spacePills.classList.add("hidden");
-        activeCards.innerHTML = ASSETS.filter(a => a.cat === "WEB").map(a => cardHTML(a)).join("");
+        if (currentMode === "AUDIO") {
+          viewTag.textContent = "SPATIAL AUDIO // 90.9 FM & PRX";
+          viewTitle.innerHTML = `Audio <span class="italic text-brass-300">Archive</span>`;
+          activeCards.innerHTML = ASSETS.filter(a => a.cat === "AUDIO").slice(0, 8).map(a => cardHTML(a, true)).join("");
+        } else if (currentMode === "VIDEO") {
+          viewTag.textContent = "FIRST-PERSON // REELS";
+          viewTitle.innerHTML = `Video <span class="italic text-brass-300">POVs</span>`;
+          activeCards.innerHTML = ASSETS.filter(a => a.cat === "VIDEO").map(a => cardHTML(a)).join("");
+        } else if (currentMode === "WRITING") {
+          viewTag.textContent = "EXCERPTS, TESTIMONIALS & PDFs";
+          viewTitle.innerHTML = `Writings <span class="italic text-brass-300">&amp; PDFs</span>`;
+          activeCards.innerHTML = ASSETS.filter(a => a.cat === "WRITING").slice(0, 8).map(a => cardHTML(a)).join("");
+        } else {
+          viewTag.textContent = "HUBS & VENUE STILLS";
+          viewTitle.innerHTML = `Web <span class="italic text-brass-300">&amp; Imagery</span>`;
+          activeCards.innerHTML = ASSETS.filter(a => a.cat === "WEB").slice(0, 8).map(a => cardHTML(a)).join("");
+        }
       }
+      bindAssetTriggers(activeCards);
     }
 
-    // Mode dock listeners
     document.querySelectorAll(".mode-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".mode-btn").forEach(b => {
@@ -540,7 +680,6 @@
       });
     });
 
-    // Space sub-pill listeners
     document.querySelectorAll(".space-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".space-btn").forEach(b => {
@@ -554,16 +693,13 @@
       });
     });
 
-    // Brand button resets to courtyard spaces
     document.getElementById("brandBtn").addEventListener("click", () => {
       currentMode = "SPACES";
       currentSpace = 0;
       document.querySelector('.mode-btn[data-mode="SPACES"]').click();
     });
 
-    // =========================================================
-    // ASSET VAULT DRAWER (ALL 36 ASSETS)
-    // =========================================================
+    // Vault drawer
     const vaultOverlay = document.getElementById("vaultOverlay");
     let vaultFilter = "ALL";
     let vaultQuery = "";
@@ -577,7 +713,7 @@
     function closeVault() {
       isVaultOpen = false;
       vaultOverlay.classList.add("hidden");
-      document.body.style.overflow = "";
+      if (!isViewerOpen) document.body.style.overflow = "";
       revealHUD();
     }
 
@@ -605,18 +741,19 @@
       }
 
       list.innerHTML = filtered.map(a => `
-        <a href="${a.url}" target="_blank" rel="noopener noreferrer"
-           class="ar-glass tap-target rounded-xl p-3.5 flex flex-col justify-between gap-1.5 active:scale-[0.98] transition-transform hover:border-brass-400/60">
-          <div class="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.16em]">
+        <button type="button" data-asset-id="${a.id}"
+           class="asset-trigger text-left ar-glass tap-target rounded-xl p-3.5 flex flex-col justify-between gap-1.5 active:scale-[0.98] transition-transform hover:border-brass-400/60 cursor-pointer">
+          <div class="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.16em] w-full">
             <span class="text-brass-400 font-semibold">${a.id}</span>
             <span class="text-ivory/50 uppercase">${a.sub}</span>
           </div>
-          <div class="flex items-end justify-between gap-2">
+          <div class="flex items-end justify-between gap-2 w-full">
             <span class="font-serif text-lg leading-snug text-ivory">${a.title}</span>
             <span class="font-mono text-xs text-brass-300 flex-shrink-0">&nearr;</span>
           </div>
-        </a>
+        </button>
       `).join("");
+      bindAssetTriggers(list);
     }
 
     document.querySelectorAll(".filter-btn").forEach(btn => {
@@ -635,16 +772,9 @@
       renderVault();
     });
 
-    // =========================================================
-    // WEB AUDIO API: SYNTHESIZED SPATIAL COURTYARD DRONE
-    // =========================================================
-    // WEB AUDIO API: DEFAULT-ON SPATIAL COURTYARD SOUNDSCAPE
-    // (Warm harmonic drone + filtered courtyard breeze + gentle
-    //  stereo-panned distant chime/rustle textures)
-    // =========================================================
+    // Web Audio API spatial courtyard soundscape
     let audioCtx = null;
     let masterGain = null;
-    let chimeTimer = null;
 
     function buildSpatialSoundscape() {
       if (audioCtx) return;
@@ -653,7 +783,6 @@
       masterGain.gain.value = 0.0001;
       masterGain.connect(audioCtx.destination);
 
-      // 1. Warm harmonic room drone
       const droneFilter = audioCtx.createBiquadFilter();
       droneFilter.type = "lowpass";
       droneFilter.frequency.value = 280;
@@ -670,7 +799,6 @@
         osc.start();
       });
 
-      // 2. Gentle filtered courtyard breeze / fountain air noise
       const bufferSize = audioCtx.sampleRate * 3;
       const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const output = noiseBuffer.getChannelData(0);
@@ -694,53 +822,10 @@
       const breezeGain = audioCtx.createGain();
       breezeGain.gain.value = 0.09;
 
-      const breezePan = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
-      if (breezePan) {
-        breezePan.pan.value = 0;
-        const lfo = audioCtx.createOscillator();
-        const lfoGain = audioCtx.createGain();
-        lfo.frequency.value = 0.07;
-        lfoGain.gain.value = 0.45;
-        lfo.connect(lfoGain);
-        lfoGain.connect(breezePan.pan);
-        lfo.start();
-        noiseSource.connect(breezeFilter);
-        breezeFilter.connect(breezeGain);
-        breezeGain.connect(breezePan);
-        breezePan.connect(masterGain);
-      } else {
-        noiseSource.connect(breezeFilter);
-        breezeFilter.connect(breezeGain);
-        breezeGain.connect(masterGain);
-      }
+      noiseSource.connect(breezeFilter);
+      breezeFilter.connect(breezeGain);
+      breezeGain.connect(masterGain);
       noiseSource.start();
-
-      // 3. Subtle intermittent stereo-panned distant chime texture
-      const notes = [329.63, 392.0, 440.0, 493.88, 587.33];
-      chimeTimer = setInterval(() => {
-        if (!isAudioOn || !audioCtx || audioCtx.state !== "running") return;
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = notes[Math.floor(Math.random() * notes.length)];
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.exponentialRampToValueAtTime(0.018, now + 0.06);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
-
-        if (audioCtx.createStereoPanner) {
-          const pan = audioCtx.createStereoPanner();
-          pan.pan.value = Math.random() * 1.6 - 0.8;
-          osc.connect(g);
-          g.connect(pan);
-          pan.connect(masterGain);
-        } else {
-          osc.connect(g);
-          g.connect(masterGain);
-        }
-        osc.start(now);
-        osc.stop(now + 3.4);
-      }, 5500);
     }
 
     function updateAudioUI() {
@@ -748,11 +833,11 @@
       const label = document.getElementById("audioLabel");
       if (isAudioOn) {
         dot.className = "w-2 h-2 rounded-full bg-brass-400 shadow-[0_0_8px_#e6c687]";
-        label.textContent = "AUDIO ON";
+        label.textContent = "AUDIO";
         document.querySelectorAll(".audio-card").forEach(c => c.classList.remove("wave-paused"));
       } else {
         dot.className = "w-2 h-2 rounded-full bg-ivory/40";
-        label.textContent = "AUDIO OFF";
+        label.textContent = "MUTED";
         document.querySelectorAll(".audio-card").forEach(c => c.classList.add("wave-paused"));
       }
     }
@@ -761,20 +846,15 @@
       if (!isAudioOn) return;
       try {
         buildSpatialSoundscape();
-        if (audioCtx.state === "suspended") {
-          await audioCtx.resume();
-        }
+        if (audioCtx.state === "suspended") await audioCtx.resume();
         if (audioCtx.state === "running") {
           masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
           masterGain.gain.exponentialRampToValueAtTime(0.28, audioCtx.currentTime + 1.2);
           updateAudioUI();
         }
-      } catch (err) {
-        // Silently await first gesture if blocked by autoplay policy
-      }
+      } catch (err) {}
     }
 
-    // Attempt immediate playback on load; silently unlock on first user gesture if suspended
     window.addEventListener("load", tryStartDefaultAudio);
     ["pointerdown", "click", "touchstart", "keydown"].forEach(evt => {
       window.addEventListener(evt, () => {
@@ -799,16 +879,13 @@
       updateAudioUI();
     });
 
-    // Gracefully fade out video if source fails so Ken Burns fallback stays clean
     const vid = document.getElementById("courtyardVideo");
-    vid.addEventListener("error", () => {
-      vid.style.opacity = "0";
-    });
+    vid.addEventListener("error", () => { vid.style.opacity = "0"; });
 
-    // Initial render
     renderView();
     renderVault();
     updateAudioUI();
+    updateVoiceUI();
   </script>
 </body>
 </html>
