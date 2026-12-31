@@ -354,7 +354,7 @@
           </p>
         </div>
 
-        <!-- WHY RATIONALE (MOVED TO BOTTOM OF ABOUT) -->
+        <!-- WHY RATIONALE (AT BOTTOM OF ABOUT) -->
         <div class="pt-4 border-t border-brass-500/20 space-y-3">
           <div>
             <div class="font-mono text-[10px] tracking-[0.26em] uppercase text-brass-400">CORE RATIONALE</div>
@@ -723,13 +723,16 @@
     }
 
     // =========================================================
-    // SPACE-SPECIFIC SPATIAL AUDIO (WEB AUDIO API)
+    // UPGRADED SPACE-SPECIFIC SPATIAL AUDIO (WEB AUDIO API)
     // =========================================================
     let audioCtx = null;
     let masterGain = null;
     let activeSfxNodes = [];
+    let activeSfxTimers = [];
 
     function stopSpaceSfx() {
+      activeSfxTimers.forEach(t => clearInterval(t));
+      activeSfxTimers = [];
       activeSfxNodes.forEach(node => {
         try { if (node.stop) node.stop(); } catch (e) {}
         try { node.disconnect(); } catch (e) {}
@@ -737,83 +740,275 @@
       activeSfxNodes = [];
     }
 
-    function createNoiseBuffer(ctx, seconds = 3) {
+    function createNoiseBuffer(ctx, seconds = 4, type = "pink") {
       const len = ctx.sampleRate * seconds;
       const buf = ctx.createBuffer(1, len, ctx.sampleRate);
       const data = buf.getChannelData(0);
-      let b0 = 0, b1 = 0, b2 = 0;
-      for (let i = 0; i < len; i++) {
-        const white = Math.random() * 2 - 1;
-        b0 = 0.997 * b0 + white * 0.029;
-        b1 = 0.985 * b1 + white * 0.032;
-        b2 = 0.950 * b2 + white * 0.048;
-        data[i] = (b0 + b1 + b2 + white * 0.04) * 1.4;
+      if (type === "brown") {
+        let last = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (last + 0.02 * white) / 1.02;
+          last = data[i];
+          data[i] *= 3.2;
+        }
+      } else {
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
+          b6 = white * 0.115926;
+        }
       }
       return buf;
+    }
+
+    function makePanner(ctx, panVal) {
+      if (ctx.createStereoPanner) {
+        const p = ctx.createStereoPanner();
+        p.pan.value = panVal;
+        return p;
+      }
+      const g = ctx.createGain();
+      g.gain.value = 1;
+      return g;
+    }
+
+    // Short metallic glass/cup clink for cafe ambience
+    function triggerGlassClink(ctx, dest) {
+      const now = ctx.currentTime;
+      const base = 2400 + Math.random() * 1400;
+      const pan = makePanner(ctx, (Math.random() - 0.5) * 1.4);
+      pan.connect(dest);
+      [1, 1.62, 2.38].forEach((ratio, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(base * ratio, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.018 / (idx + 1), now + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18 + idx * 0.05);
+        osc.connect(g); g.connect(pan);
+        osc.start(now); osc.stop(now + 0.28);
+      });
+    }
+
+    // Short water bubble/splash plink for fountain & brook
+    function triggerWaterPlink(ctx, dest) {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const pan = makePanner(ctx, (Math.random() - 0.5) * 1.2);
+      const startF = 650 + Math.random() * 900;
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(startF, now);
+      osc.frequency.exponentialRampToValueAtTime(startF * (1.45 + Math.random() * 0.4), now + 0.045);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.02 + Math.random() * 0.02, now + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+      osc.connect(g); g.connect(pan); pan.connect(dest);
+      osc.start(now); osc.stop(now + 0.08);
+    }
+
+    // Authentic New Orleans brass trolley bell (double ring: ding-ding)
+    function triggerStreetcarBell(ctx, dest, doubleRing = true) {
+      const ringAt = (offset) => {
+        const now = ctx.currentTime + offset;
+        const partials = [
+          { f: 1085, amp: 0.09, dec: 1.4 },
+          { f: 2170, amp: 0.045, dec: 0.9 },
+          { f: 2980, amp: 0.03, dec: 0.65 },
+          { f: 4120, amp: 0.015, dec: 0.4 }
+        ];
+        partials.forEach(p => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(p.f, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(p.amp, now + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + p.dec);
+          osc.connect(g); g.connect(dest);
+          osc.start(now); osc.stop(now + p.dec + 0.05);
+        });
+      };
+      ringAt(0);
+      if (doubleRing) ringAt(0.28);
+    }
+
+    // Formant-modulated voice murmur burst
+    function triggerVoiceMurmur(ctx, dest, noiseBuf, volume = 0.06) {
+      const now = ctx.currentTime;
+      const dur = 0.35 + Math.random() * 0.85;
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuf;
+      src.loop = true;
+
+      const f1 = ctx.createBiquadFilter();
+      f1.type = "bandpass";
+      f1.frequency.setValueAtTime(320 + Math.random() * 480, now);
+      f1.frequency.linearRampToValueAtTime(280 + Math.random() * 620, now + dur);
+      f1.Q.value = 3.2;
+
+      const f2 = ctx.createBiquadFilter();
+      f2.type = "bandpass";
+      f2.frequency.setValueAtTime(1100 + Math.random() * 950, now);
+      f2.Q.value = 4.0;
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(volume, now + dur * 0.2);
+      g.gain.linearRampToValueAtTime(volume * 0.45, now + dur * 0.55);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      const pan = makePanner(ctx, (Math.random() - 0.5) * 1.5);
+
+      src.connect(f1); f1.connect(g);
+      src.connect(f2); f2.connect(g);
+      g.connect(pan); pan.connect(dest);
+
+      src.start(now, Math.random() * 2.5);
+      src.stop(now + dur + 0.05);
+    }
+
+    // Rhythmic wooden/steel rail clatter
+    function triggerRailClack(ctx, dest, noiseBuf) {
+      const hit = (offset, vol) => {
+        const now = ctx.currentTime + offset;
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(260 + Math.random() * 90, now);
+        bp.Q.value = 1.4;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(vol, now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+        src.connect(bp); bp.connect(g); g.connect(dest);
+        src.start(now, Math.random() * 2);
+        src.stop(now + 0.14);
+      };
+      hit(0, 0.16);
+      hit(0.14, 0.12);
     }
 
     function startSpaceSfx(type) {
       if (!audioCtx || !masterGain) return;
       stopSpaceSfx();
-      const noiseBuf = createNoiseBuffer(audioCtx, 3);
+
+      const pinkBuf = createNoiseBuffer(audioCtx, 4, "pink");
+      const brownBuf = createNoiseBuffer(audioCtx, 4, "brown");
 
       if (type === "fountain") {
-        const src = audioCtx.createBufferSource();
-        src.buffer = noiseBuf; src.loop = true;
-        const bp = audioCtx.createBiquadFilter();
-        bp.type = "bandpass"; bp.frequency.value = 1150; bp.Q.value = 0.55;
-        const hp = audioCtx.createBiquadFilter();
-        hp.type = "highpass"; hp.frequency.value = 420;
-        const g = audioCtx.createGain(); g.gain.value = 0.22;
-        const lfo = audioCtx.createOscillator();
-        const lfoG = audioCtx.createGain();
-        lfo.frequency.value = 2.4; lfoG.gain.value = 220;
-        lfo.connect(lfoG); lfoG.connect(bp.frequency);
-        src.connect(hp); hp.connect(bp); bp.connect(g); g.connect(masterGain);
-        src.start(); lfo.start();
-        activeSfxNodes.push(src, lfo, bp, hp, g, lfoG);
-      } else if (type === "parlor") {
-        const src = audioCtx.createBufferSource();
-        src.buffer = noiseBuf; src.loop = true;
-        const lp = audioCtx.createBiquadFilter();
-        lp.type = "lowpass"; lp.frequency.value = 260;
-        const g = audioCtx.createGain(); g.gain.value = 0.14;
-        const osc = audioCtx.createOscillator();
-        osc.type = "sine"; osc.frequency.value = 110;
-        const og = audioCtx.createGain(); og.gain.value = 0.04;
-        src.connect(lp); lp.connect(g); g.connect(masterGain);
-        osc.connect(og); og.connect(masterGain);
-        src.start(); osc.start();
-        activeSfxNodes.push(src, osc, lp, g, og);
-      } else if (type === "bar") {
-        [340, 620, 980].forEach((freq, idx) => {
+        // Layered flowing brook / courtyard fountain bed
+        [
+          { buf: brownBuf, type: "lowpass", f: 420, q: 0.7, vol: 0.28, lfoF: 0.32, lfoAmt: 110, pan: -0.25 },
+          { buf: pinkBuf, type: "bandpass", f: 1150, q: 0.65, vol: 0.32, lfoF: 1.9, lfoAmt: 340, pan: 0.25 },
+          { buf: pinkBuf, type: "highpass", f: 2200, q: 0.5, vol: 0.11, lfoF: 3.1, lfoAmt: 420, pan: 0.0 }
+        ].forEach(layer => {
           const src = audioCtx.createBufferSource();
-          src.buffer = noiseBuf; src.loop = true;
-          const bp = audioCtx.createBiquadFilter();
-          bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = 1.6;
+          src.buffer = layer.buf; src.loop = true;
+          const flt = audioCtx.createBiquadFilter();
+          flt.type = layer.type; flt.frequency.value = layer.f; flt.Q.value = layer.q;
           const lfo = audioCtx.createOscillator();
           const lfoG = audioCtx.createGain();
-          lfo.frequency.value = 0.45 + idx * 0.27;
-          lfoG.gain.value = freq * 0.22;
-          lfo.connect(lfoG); lfoG.connect(bp.frequency);
-          const g = audioCtx.createGain(); g.gain.value = 0.16;
-          src.connect(bp); bp.connect(g); g.connect(masterGain);
-          src.start(0, idx * 0.7); lfo.start();
-          activeSfxNodes.push(src, lfo, bp, g, lfoG);
+          lfo.frequency.value = layer.lfoF; lfoG.gain.value = layer.lfoAmt;
+          lfo.connect(lfoG); lfoG.connect(flt.frequency);
+          const g = audioCtx.createGain(); g.gain.value = layer.vol;
+          const pan = makePanner(audioCtx, layer.pan);
+          src.connect(flt); flt.connect(g); g.connect(pan); pan.connect(masterGain);
+          src.start(); lfo.start();
+          activeSfxNodes.push(src, flt, lfo, lfoG, g, pan);
         });
-      } else if (type === "streetcar") {
-        const src = audioCtx.createBufferSource();
-        src.buffer = noiseBuf; src.loop = true;
+        // Randomized bubbling droplets
+        const dropTimer = setInterval(() => {
+          if (Math.random() < 0.75) triggerWaterPlink(audioCtx, masterGain);
+        }, 170);
+        activeSfxTimers.push(dropTimer);
+      }
+
+      else if (type === "bar" || type === "parlor") {
+        const isQuiet = type === "parlor";
+        // Warm room tone
+        const room = audioCtx.createBufferSource();
+        room.buffer = brownBuf; room.loop = true;
         const lp = audioCtx.createBiquadFilter();
-        lp.type = "lowpass"; lp.frequency.value = 145;
-        const g = audioCtx.createGain(); g.gain.value = 0.32;
-        const osc = audioCtx.createOscillator();
-        osc.type = "triangle"; osc.frequency.value = 52;
-        const og = audioCtx.createGain(); og.gain.value = 0.08;
-        src.connect(lp); lp.connect(g); g.connect(masterGain);
-        osc.connect(og); og.connect(masterGain);
-        src.start(); osc.start();
-        activeSfxNodes.push(src, osc, lp, g, og);
+        lp.type = "lowpass"; lp.frequency.value = isQuiet ? 220 : 340;
+        const rg = audioCtx.createGain(); rg.gain.value = isQuiet ? 0.09 : 0.14;
+        room.connect(lp); lp.connect(rg); rg.connect(masterGain);
+        room.start();
+        activeSfxNodes.push(room, lp, rg);
+
+        // Multi-layer overlapping cafe conversation & chatter
+        const chatterTimer = setInterval(() => {
+          if (Math.random() < (isQuiet ? 0.55 : 0.92)) {
+            triggerVoiceMurmur(audioCtx, masterGain, pinkBuf, isQuiet ? 0.032 : 0.075);
+          }
+          if (!isQuiet && Math.random() < 0.45) {
+            triggerVoiceMurmur(audioCtx, masterGain, pinkBuf, 0.055);
+          }
+        }, isQuiet ? 520 : 240);
+        activeSfxTimers.push(chatterTimer);
+
+        // Occasional cup / glass clink
+        const clinkTimer = setInterval(() => {
+          if (Math.random() < (isQuiet ? 0.25 : 0.55)) triggerGlassClink(audioCtx, masterGain);
+        }, 2600);
+        activeSfxTimers.push(clinkTimer);
+      }
+
+      else if (type === "streetcar") {
+        // Low rolling chassis rumble
+        const rumble = audioCtx.createBufferSource();
+        rumble.buffer = brownBuf; rumble.loop = true;
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = "lowpass"; lp.frequency.value = 135;
+        const rg = audioCtx.createGain(); rg.gain.value = 0.34;
+        rumble.connect(lp); lp.connect(rg); rg.connect(masterGain);
+        rumble.start();
+
+        // Electric streetcar traction hum
+        const hum = audioCtx.createOscillator();
+        hum.type = "sawtooth"; hum.frequency.value = 62;
+        const hlp = audioCtx.createBiquadFilter();
+        hlp.type = "lowpass"; hlp.frequency.value = 150;
+        const hg = audioCtx.createGain(); hg.gain.value = 0.035;
+        hum.connect(hlp); hlp.connect(hg); hg.connect(masterGain);
+        hum.start();
+        activeSfxNodes.push(rumble, lp, rg, hum, hlp, hg);
+
+        // Periodic rail clack-clack
+        const railTimer = setInterval(() => {
+          triggerRailClack(audioCtx, masterGain, pinkBuf);
+        }, 950);
+
+        // Subtle passenger voices inside the car
+        const voiceTimer = setInterval(() => {
+          if (Math.random() < 0.6) {
+            triggerVoiceMurmur(audioCtx, masterGain, pinkBuf, 0.042);
+          }
+        }, 650);
+
+        // Iconic brass bell ring right after entering, then every ~8 seconds
+        setTimeout(() => {
+          if (isAudioOn && audioCtx && audioCtx.state === "running") {
+            triggerStreetcarBell(audioCtx, masterGain, true);
+          }
+        }, 900);
+        const bellTimer = setInterval(() => {
+          if (Math.random() < 0.7) {
+            triggerStreetcarBell(audioCtx, masterGain, Math.random() < 0.65);
+          }
+        }, 7800);
+
+        activeSfxTimers.push(railTimer, voiceTimer, bellTimer);
       }
     }
 
