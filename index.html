@@ -1,3 +1,9 @@
+Here is the complete, unconsolidated `index.html` with:
+
+1. **Removed the author name under the quotes** (`#quoteAuthor` element, CSS rule, `author` fields in `SPACES`, and author reveal logic).
+2. **All 13 legacy authors kept in full** with their complete biographies and portrait `<img>` tags in `WRITERS`.
+
+```html
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -126,10 +132,6 @@
       transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
       will-change: transform;
     }
-
-    #quoteAuthor {
-      transition: opacity 0.8s ease;
-    }
   </style>
 </head>
 <body class="bg-espresso-900 text-ivory selection:bg-brass-500/30 selection:text-brass-300">
@@ -223,7 +225,6 @@
         <p class="font-serif italic text-lg sm:text-2xl text-ivory/95 leading-relaxed drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]">
           <span id="typewriterText"></span><span class="type-caret"></span>
         </p>
-        <p id="quoteAuthor" class="font-mono text-[10px] tracking-[0.22em] uppercase text-brass-300/90 mt-2 opacity-0"></p>
       </div>
     </section>
 
@@ -334,40 +335,35 @@
         sfxType: "fountain",
         title: `Hotel Provincial <span class="italic text-brass-300">Courtyard</span>`,
         img: "IMG_3319.webp",
-        sentence: "We meet under the brick arches and string lights, where the fountain keeps time while notebooks open for the first pages of the day.",
-        author: "— Richard Louth, NOWM"
+        sentence: "We meet under the brick arches and string lights, where the fountain keeps time while notebooks open for the first pages of the day."
       },
       {
         label: "BK HOUSE",
         sfxType: "parlor",
         title: `Beauregard-Keyes <span class="italic text-brass-300">House</span>`,
         img: "IMG_3327.jpeg",
-        sentence: "When you sit in a circle of strangers and read what you just wrote, the room shifts, and everyone is simply a writer in good company.",
-        author: "— Richard Louth, NWP"
+        sentence: "When you sit in a circle of strangers and read what you just wrote, the room shifts, and everyone is simply a writer in good company."
       },
       {
         label: "NAPOLEON",
         sfxType: "bar",
         title: `Napoleon <span class="italic text-brass-300">House</span>`,
         img: "IMG_3336.jpeg",
-        sentence: "An afternoon in New Orleans is never just an hour—it is a little piece of eternity dropped into your hand, waiting for ink.",
-        author: "— New Orleans Writing Marathon"
+        sentence: "An afternoon in New Orleans is never just an hour—it is a little piece of eternity dropped into your hand, waiting for ink."
       },
       {
         label: "MOLLY'S",
         sfxType: "bar",
         title: `Molly's at <span class="italic text-brass-300">the Market</span>`,
         img: "IMG_3313.jpeg",
-        sentence: "Silhouettes in the window along Decatur Street, sharing rough drafts aloud while the evening crowd hums beneath the brass lamps.",
-        author: "— French Quarter Marathon Notes"
+        sentence: "Silhouettes in the window along Decatur Street, sharing rough drafts aloud while the evening crowd hums beneath the brass lamps."
       },
       {
         label: "STREETCAR",
         sfxType: "streetcar",
         title: `Canal &amp; St. Charles <span class="italic text-brass-300">Streetcar</span>`,
         img: "IMG_3345.jpeg",
-        sentence: "Sunlight slats across the wooden bench, steel rails hum beneath the floor, and the whole avenue becomes a moving desk.",
-        author: "— New Orleans Writing Marathon"
+        sentence: "Sunlight slats across the wooden bench, steel rails hum beneath the floor, and the whole avenue becomes a moving desk."
       }
     ];
 
@@ -554,18 +550,13 @@
     });
 
     // =========================================================
-    // 10-SECOND TYPEWRITER EFFECT + AUTHOR REVEAL
+    // 10-SECOND TYPEWRITER EFFECT
     // =========================================================
-    function typeSentence(text, authorText = "", durationMs = 10000) {
+    function typeSentence(text, durationMs = 10000) {
       const el = document.getElementById("typewriterText");
-      const authorEl = document.getElementById("quoteAuthor");
       if (!el) return;
       if (typeTimer) clearInterval(typeTimer);
       el.textContent = "";
-      if (authorEl) {
-        authorEl.style.opacity = "0";
-        authorEl.textContent = authorText;
-      }
       if (!text.length) return;
 
       const interval = Math.max(25, Math.floor(durationMs / text.length));
@@ -576,7 +567,6 @@
         if (i >= text.length) {
           clearInterval(typeTimer);
           typeTimer = null;
-          if (authorEl && authorText) authorEl.style.opacity = "1";
         }
       }, interval);
     }
@@ -753,7 +743,7 @@
         if (backdrop.complete) backdrop.style.opacity = "0.95";
       }, 180);
 
-      if (hasEntered) typeSentence(s.sentence, s.author, 10000);
+      if (hasEntered) typeSentence(s.sentence, 10000);
       if (isAudioOn && audioCtx && audioCtx.state === "running") {
         startSpaceSfx(s.sfxType);
       }
