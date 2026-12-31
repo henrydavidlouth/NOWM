@@ -70,8 +70,8 @@
     }
 
     .tap-target {
-      min-height: 38px;
-      min-width: 38px;
+      min-height: 36px;
+      min-width: 36px;
     }
 
     @keyframes kenBurns {
@@ -126,6 +126,10 @@
       transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
       will-change: transform;
     }
+
+    #quoteAuthor {
+      transition: opacity 0.8s ease;
+    }
   </style>
 </head>
 <body class="bg-espresso-900 text-ivory selection:bg-brass-500/30 selection:text-brass-300">
@@ -137,8 +141,9 @@
     class="fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 text-center cursor-pointer select-none overflow-hidden bg-espresso-950">
     <img
       src="https://commons.wikimedia.org/wiki/Special:FilePath/New_Orleans_-_French_Quarter_%22Hotel_Provincial_Courtyard%22_2019.jpg?width=1600"
+      referrerpolicy="no-referrer"
       alt="Hotel Provincial Courtyard, New Orleans"
-      class="absolute inset-0 w-full h-full object-cover brightness-[0.52] contrast-[1.16] saturate-[0.84] ken-burns pointer-events-none" />
+      class="absolute inset-0 w-full h-full object-cover opacity-55 ken-burns pointer-events-none" />
     <div class="absolute inset-0 bg-gradient-to-t from-espresso-950/90 via-espresso-950/35 to-espresso-950/65 pointer-events-none"></div>
     <div class="relative z-10 flex flex-col items-center">
       <p class="font-mono text-[9.5px] tracking-[0.34em] uppercase text-brass-400/90 mb-3 drop-shadow">New Orleans Writing Marathon</p>
@@ -189,42 +194,53 @@
   <!-- ========================================================= -->
   <main class="relative w-full h-[100dvh] overflow-hidden flex flex-col justify-between">
 
-    <div id="videoStage" class="absolute inset-[-3%] z-0 overflow-hidden bg-espresso-950">
+    <div id="videoStage" class="absolute inset-0 sm:inset-[-3%] z-0 overflow-hidden bg-espresso-950">
       <div class="ken-burns absolute inset-0 w-full h-full"></div>
 
+      <!-- Ambient blurred fill for portrait mobile screens so main image stays crisp & uncropped -->
+      <img id="spaceBackdropFill"
+        src="IMG_3319.webp"
+        alt=""
+        aria-hidden="true"
+        class="sm:hidden absolute inset-0 w-full h-full object-cover opacity-35 blur-2xl scale-110 pointer-events-none" />
+
+      <!-- Sharp foreground space photo -->
       <img id="spaceBackdrop"
         src="IMG_3319.webp"
         alt="New Orleans Writing Marathon space perspective"
-        class="absolute inset-0 w-full h-full object-cover opacity-95 transition-opacity duration-700 pointer-events-none brightness-[0.6] contrast-[1.16] saturate-[0.88]" />
+        class="absolute inset-0 w-full h-full object-contain sm:object-cover object-center opacity-95 transition-opacity duration-700 pointer-events-none" />
 
-      <div class="absolute inset-0 bg-gradient-to-t from-espresso-950/92 via-espresso-950/28 to-espresso-950/60"></div>
-      <div class="absolute inset-0" style="background: radial-gradient(circle at 50% 45%, transparent 25%, rgba(7,5,4,0.82) 100%);"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-espresso-950/90 via-espresso-950/20 to-espresso-950/55"></div>
+      <div class="absolute inset-0" style="background: radial-gradient(circle at 50% 42%, transparent 32%, rgba(7,5,4,0.72) 100%);"></div>
     </div>
 
     <!-- Transparent Ramp Gradient Behind Lower Title & Writing -->
-    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] z-[5] bg-gradient-to-t from-espresso-950/95 via-espresso-950/70 to-transparent"></div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] z-[5] bg-gradient-to-t from-espresso-950/95 via-espresso-950/72 to-transparent"></div>
 
-    <!-- Lowered Title (with scroll arrows) & Typewriter Sentence -->
-    <section class="relative z-10 flex-1 flex flex-col items-center justify-end px-4 sm:px-12 text-center select-none pb-7 sm:pb-9">
-      <div class="w-full max-w-4xl flex items-center justify-center gap-3 sm:gap-5 mb-4">
+    <!-- Fixed-Position Title (smaller arrows, larger title) & Fixed-Height Quote Box -->
+    <section class="relative z-10 flex-1 flex flex-col items-center justify-end px-4 sm:px-12 text-center select-none pb-5 sm:pb-7">
+      <div class="w-full max-w-5xl flex items-center justify-center gap-2.5 sm:gap-4 mb-3">
         <button id="prevSpaceBtn" type="button" aria-label="Previous space"
-          class="ar-glass tap-target rounded-full w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center font-mono text-sm text-brass-300 cursor-pointer active:scale-95 transition-transform flex-shrink-0 hover:border-brass-400/70">
+          class="ar-glass rounded-full w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center font-mono text-xs text-brass-300/90 cursor-pointer active:scale-95 transition-transform flex-shrink-0 hover:border-brass-400/70">
           &larr;
         </button>
 
-        <h1 id="viewTitle" class="font-serif text-3xl sm:text-6xl text-ivory leading-none tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">
+        <h1 id="viewTitle" class="font-serif text-4xl sm:text-7xl text-ivory leading-[1.02] tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.92)]">
           Hotel Provincial <span class="italic text-brass-300">Courtyard</span>
         </h1>
 
         <button id="nextSpaceBtn" type="button" aria-label="Next space"
-          class="ar-glass tap-target rounded-full w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center font-mono text-sm text-brass-300 cursor-pointer active:scale-95 transition-transform flex-shrink-0 hover:border-brass-400/70">
+          class="ar-glass rounded-full w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center font-mono text-xs text-brass-300/90 cursor-pointer active:scale-95 transition-transform flex-shrink-0 hover:border-brass-400/70">
           &rarr;
         </button>
       </div>
 
-      <p class="font-serif italic text-xl sm:text-3xl max-w-2xl text-ivory/95 leading-relaxed drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)] min-h-[3.5em] pointer-events-none">
-        <span id="typewriterText"></span><span class="type-caret"></span>
-      </p>
+      <div class="h-[8.2rem] sm:h-[6.8rem] max-w-2xl w-full flex flex-col items-center justify-start pointer-events-none">
+        <p class="font-serif italic text-lg sm:text-2xl text-ivory/95 leading-relaxed drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]">
+          <span id="typewriterText"></span><span class="type-caret"></span>
+        </p>
+        <p id="quoteAuthor" class="font-mono text-[10px] tracking-[0.22em] uppercase text-brass-300/90 mt-2 opacity-0"></p>
+      </div>
     </section>
 
     <!-- Bottom Secondary Space Identifiers -->
@@ -334,35 +350,40 @@
         sfxType: "fountain",
         title: `Hotel Provincial <span class="italic text-brass-300">Courtyard</span>`,
         img: "IMG_3319.webp",
-        sentence: "We meet under the brick arches and string lights, where the fountain keeps time while notebooks open for the first pages of the day."
+        sentence: "We meet under the brick arches and string lights, where the fountain keeps time while notebooks open for the first pages of the day.",
+        author: "— Richard Louth, NOWM"
       },
       {
         label: "BK HOUSE",
         sfxType: "parlor",
         title: `Beauregard-Keyes <span class="italic text-brass-300">House</span>`,
         img: "IMG_3327.jpeg",
-        sentence: "When you sit in a circle of strangers and read what you just wrote, the room shifts, and everyone is simply a writer in good company."
+        sentence: "When you sit in a circle of strangers and read what you just wrote, the room shifts, and everyone is simply a writer in good company.",
+        author: "— Richard Louth, NWP"
       },
       {
         label: "NAPOLEON",
         sfxType: "bar",
         title: `Napoleon <span class="italic text-brass-300">House</span>`,
         img: "IMG_3336.jpeg",
-        sentence: "An afternoon in New Orleans is never just an hour—it is a little piece of eternity dropped into your hand, waiting for ink."
+        sentence: "An afternoon in New Orleans is never just an hour—it is a little piece of eternity dropped into your hand, waiting for ink.",
+        author: "— New Orleans Writing Marathon"
       },
       {
         label: "MOLLY'S",
         sfxType: "bar",
         title: `Molly's at <span class="italic text-brass-300">the Market</span>`,
         img: "IMG_3313.jpeg",
-        sentence: "Silhouettes in the window along Decatur Street, sharing rough drafts aloud while the evening crowd hums beneath the brass lamps."
+        sentence: "Silhouettes in the window along Decatur Street, sharing rough drafts aloud while the evening crowd hums beneath the brass lamps.",
+        author: "— French Quarter Marathon Notes"
       },
       {
         label: "STREETCAR",
         sfxType: "streetcar",
         title: `Canal &amp; St. Charles <span class="italic text-brass-300">Streetcar</span>`,
         img: "IMG_3345.jpeg",
-        sentence: "Sunlight slats across the wooden bench, steel rails hum beneath the floor, and the whole avenue becomes a moving desk."
+        sentence: "Sunlight slats across the wooden bench, steel rails hum beneath the floor, and the whole avenue becomes a moving desk.",
+        author: "— New Orleans Writing Marathon"
       }
     ];
 
@@ -429,35 +450,35 @@
         name: "William Faulkner",
         years: "1897–1962",
         role: "Novel & Short Fiction",
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/William_Faulkner_1954.jpg?width=400",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/William_Faulkner_1954.jpg/400px-William_Faulkner_1954.jpg",
         bio: "A giant of Southern Gothic modernism, Faulkner wrote his early novels Mosquitoes and Soldier's Pay in New Orleans while soaking in the French Quarter's bohemian energy. His labyrinthine, stream-of-consciousness prose and shifting viewpoints turned memory, grief, and regional myth into unforgettable architecture. Drawing on the South's fractured history as his lifelong muse, his voice remains densely lyrical, haunted, and uncompromising."
       },
       {
         name: "Tennessee Williams",
         years: "1911–1983",
         role: "Playwright & Poet",
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Tennessee_Williams_NYWTS.jpg?width=400",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Tennessee_Williams_NYWTS.jpg/400px-Tennessee_Williams_NYWTS.jpg",
         bio: "Calling New Orleans his spiritual home, Williams wrote A Streetcar Named Desire in the French Quarter, fusing poetic realism with operatic emotional intensity. His plays, including The Glass Menagerie and Cat on a Hot Tin Roof, spotlight fragile dreamers colliding with desire, illusion, and brutal social convention. Humid nights, brassy streetcars, and human longing served as his endless muse in a voice both tender and incandescent."
       },
       {
         name: "Kate Chopin",
         years: "1850–1904",
         role: "Novelist & Short Story Writer",
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Kate_Chopin_1894.jpg?width=400",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Kate_Chopin_1894.jpg/400px-Kate_Chopin_1894.jpg",
         bio: "A bold pioneer of American feminist realism, Chopin immortalized Creole society and Gulf Coast solitude in The Awakening and collections like Bayou Folk. Her spare, sensuous prose broke Victorian taboos by exploring female autonomy, desire, and inner awakening with luminous restraint. Guided by the rhythms of Louisiana bayous and parlor society alike, her voice stayed quiet, fearless, and decades ahead of its time."
       },
       {
         name: "Charles Bukowski",
         years: "1920–1994",
         role: "Poet & Novelist",
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Charles_Bukowski_in_1988.jpg?width=400",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Charles_Bukowski_in_1988.jpg/400px-Charles_Bukowski_in_1988.jpg",
         bio: "Though famed for Los Angeles, Bukowski spent a formative, penniless stretch in 1940s New Orleans that hardened his unsentimental, barroom worldview. Across Post Office, Ham on Rye, and thousands of stripped-down poems, he championed blunt conversational diction devoid of academic polish. His muse was the working-class margin—loneliness, cheap liquor, stubborn survival, and raw humor found on backstreet corners."
       },
       {
         name: "Walt Whitman",
         years: "1819–1892",
         role: "Poet & Journalist",
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Walt_Whitman_-_Brady-Handy.jpg?width=400",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Walt_Whitman_-_Brady-Handy.jpg/400px-Walt_Whitman_-_Brady-Handy.jpg",
         bio: "In 1848 Whitman spent three transformative months writing for the New Orleans Crescent, absorbing the port city's dazzling mix of cultures, tongues, and stark social contradictions. That vivid sensory awakening helped propel his breakthrough into the sweeping free verse of Leaves of Grass. His expansive, democratic voice celebrated the body, the open road, and the electric hum of ordinary American life."
       },
       {
@@ -471,21 +492,21 @@
         name: "Anne Rice",
         years: "1941–2021",
         role: "Gothic Fiction & Speculative",
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Anne_Rice_2006.jpg?width=400",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Anne_Rice_2006.jpg/400px-Anne_Rice_2006.jpg",
         bio: "Born in New Orleans, Rice reinvented modern vampire mythology with Interview with the Vampire, turning Garden District mansions and moss-draped cemeteries into global icons. Her lush, opulent prose fuses sensory excess with philosophical meditation on grief, faith, immortality, and queer longing. The city's decay, candlelight, and Catholic pageantry were her defining muse across more than thirty novels."
       },
       {
         name: "Sherwood Anderson",
         years: "1876–1941",
         role: "Short Story & Novelist",
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Sherwood_Anderson_1922.jpg?width=400",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Sherwood_Anderson_1922.jpg/400px-Sherwood_Anderson_1922.jpg",
         bio: "Living beside Jackson Square in the 1920s, Anderson became the generous mentor who encouraged a young William Faulkner and helped anchor the Quarter's literary salon. Best known for Winesburg, Ohio and Dark Laughter, his deceptively simple, rhythmic prose elevates quiet, unspoken longings into moments of quiet epiphany. His compassionate voice favored ordinary Midwestern and Southern souls over heroic plot mechanics."
       },
       {
         name: "Truman Capote",
         years: "1924–1984",
         role: "Novelist & Nonfiction",
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Truman_Capote_1959.jpg?width=400",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Truman_Capote_1959.jpg/400px-Truman_Capote_1959.jpg",
         bio: "Born in New Orleans, Capote brought Southern Gothic elegance to glittering mid-century journalism, culminating in Breakfast at Tiffany's and the landmark true-crime narrative In Cold Blood. His style glimmers with precision—waspish social observation paired with crystalline, poetic melancholy. Drawn to outsiders, glamour, and hidden darkness beneath polished surfaces, his voice shifted effortlessly from fairy-tale lyricism to icy reportage."
       },
       {
@@ -513,7 +534,7 @@
         name: "Mark Twain",
         years: "1835–1910",
         role: "Humorist, Essayist & Novelist",
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Mark_Twain_by_AF_Bradley.jpg?width=400",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Mark_Twain_by_AF_Bradley.jpg/400px-Mark_Twain_by_AF_Bradley.jpg",
         bio: "Working as a Mississippi riverboat pilot out of New Orleans gave Samuel Clemens both his pen name and the vernacular pulse of American literature. In Life on the Mississippi and Adventures of Huckleberry Finn, he fused deadpan frontier humor with incisive satire of greed, hypocrisy, and racial injustice. The ever-shifting river itself served as his master muse, teaching him to write with unmistakable spoken authenticity."
       }
     ];
@@ -549,13 +570,18 @@
     });
 
     // =========================================================
-    // 10-SECOND TYPEWRITER EFFECT
+    // 10-SECOND TYPEWRITER EFFECT + AUTHOR REVEAL
     // =========================================================
-    function typeSentence(text, durationMs = 10000) {
+    function typeSentence(text, authorText = "", durationMs = 10000) {
       const el = document.getElementById("typewriterText");
+      const authorEl = document.getElementById("quoteAuthor");
       if (!el) return;
       if (typeTimer) clearInterval(typeTimer);
       el.textContent = "";
+      if (authorEl) {
+        authorEl.style.opacity = "0";
+        authorEl.textContent = authorText;
+      }
       if (!text.length) return;
 
       const interval = Math.max(25, Math.floor(durationMs / text.length));
@@ -566,6 +592,7 @@
         if (i >= text.length) {
           clearInterval(typeTimer);
           typeTimer = null;
+          if (authorEl && authorText) authorEl.style.opacity = "1";
         }
       }, interval);
     }
@@ -734,15 +761,17 @@
       document.getElementById("viewTitle").innerHTML = s.title;
 
       const backdrop = document.getElementById("spaceBackdrop");
+      const backdropFill = document.getElementById("spaceBackdropFill");
       backdrop.style.opacity = "0";
       setTimeout(() => {
         backdrop.onload = () => { backdrop.style.opacity = "0.95"; };
         backdrop.onerror = () => { backdrop.style.opacity = "0.15"; };
         backdrop.src = s.img;
+        if (backdropFill) backdropFill.src = s.img;
         if (backdrop.complete) backdrop.style.opacity = "0.95";
       }, 180);
 
-      if (hasEntered) typeSentence(s.sentence, 10000);
+      if (hasEntered) typeSentence(s.sentence, s.author, 10000);
       if (isAudioOn && audioCtx && audioCtx.state === "running") {
         startSpaceSfx(s.sfxType);
       }
@@ -864,7 +893,7 @@
         <article class="ar-glass rounded-2xl p-4 sm:p-5 flex gap-4 items-start border border-brass-500/20">
           <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden flex-shrink-0 border border-brass-400/40 bg-espresso-800 flex items-center justify-center relative">
             <span class="font-serif text-xl text-brass-300/80">${initials(w.name)}</span>
-            <img src="${w.img}" alt="${w.name}" loading="lazy"
+            <img src="${w.img}" alt="${w.name}" loading="lazy" referrerpolicy="no-referrer"
               onerror="this.style.display='none'"
               class="absolute inset-0 w-full h-full object-cover grayscale contrast-110 brightness-95" />
           </div>
