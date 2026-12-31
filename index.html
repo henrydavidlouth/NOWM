@@ -70,8 +70,8 @@
     }
 
     .tap-target {
-      min-height: 36px;
-      min-width: 36px;
+      min-height: 38px;
+      min-width: 38px;
     }
 
     @keyframes kenBurns {
@@ -143,7 +143,7 @@
       src="https://commons.wikimedia.org/wiki/Special:FilePath/New_Orleans_-_French_Quarter_%22Hotel_Provincial_Courtyard%22_2019.jpg?width=1600"
       referrerpolicy="no-referrer"
       alt="Hotel Provincial Courtyard, New Orleans"
-      class="absolute inset-0 w-full h-full object-cover opacity-55 ken-burns pointer-events-none" />
+      class="absolute inset-0 w-full h-full object-cover brightness-[0.52] contrast-[1.16] saturate-[0.84] ken-burns pointer-events-none" />
     <div class="absolute inset-0 bg-gradient-to-t from-espresso-950/90 via-espresso-950/35 to-espresso-950/65 pointer-events-none"></div>
     <div class="relative z-10 flex flex-col items-center">
       <p class="font-mono text-[9.5px] tracking-[0.34em] uppercase text-brass-400/90 mb-3 drop-shadow">New Orleans Writing Marathon</p>
@@ -158,35 +158,27 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MINIMAL PERSISTENT TOP HUD                                -->
+  <!-- MINIMAL PERSISTENT TOP HUD (NO NOWM LOGO, SMALLER AUDIO)  -->
   <!-- ========================================================= -->
-  <header class="fixed top-0 inset-x-0 z-50 safe-top px-3 sm:px-6 flex items-center justify-between gap-2">
-    <button id="brandBtn" type="button"
-      class="ar-glass tap-target rounded-full px-4 flex items-center gap-2.5 font-mono text-xs tracking-[0.22em] uppercase text-brass-300 cursor-pointer active:scale-95 transition-transform">
-      <span class="w-2 h-2 rounded-full bg-brass-400"></span>
-      <span>NOWM</span>
+  <header class="fixed top-0 inset-x-0 z-50 safe-top px-3 sm:px-6 flex items-center justify-end gap-1.5 sm:gap-2">
+    <button id="openLegacyBtn" type="button" aria-label="Open New Orleans Writers Legacy"
+      class="ar-glass tap-target rounded-full px-3 sm:px-4 flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-ivory/90 cursor-pointer active:scale-95 transition-transform hover:border-brass-400/70">
+      <span>LEGACY</span>
+      <span class="opacity-50 hidden sm:inline">&middot; 13</span>
     </button>
 
-    <div class="flex items-center gap-1.5 sm:gap-2">
-      <button id="openLegacyBtn" type="button" aria-label="Open New Orleans Writers Legacy"
-        class="ar-glass tap-target rounded-full px-3 sm:px-4 flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-ivory/90 cursor-pointer active:scale-95 transition-transform hover:border-brass-400/70">
-        <span>LEGACY</span>
-        <span class="opacity-50 hidden sm:inline">&middot; 13</span>
-      </button>
+    <button id="audioToggleBtn" type="button" aria-label="Toggle spatial audio ambience"
+      class="ar-glass ar-glass-active rounded-full h-7 px-2.5 sm:px-3 flex items-center gap-1.5 font-mono text-[9px] tracking-[0.14em] uppercase cursor-pointer active:scale-95 transition-transform">
+      <span id="audioDot" class="w-1.5 h-1.5 rounded-full bg-brass-400 shadow-[0_0_8px_#e6c687]"></span>
+      <span id="audioLabel">AUDIO</span>
+    </button>
 
-      <button id="audioToggleBtn" type="button" aria-label="Toggle spatial audio ambience"
-        class="ar-glass ar-glass-active tap-target rounded-full px-3 sm:px-4 flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase cursor-pointer active:scale-95 transition-transform">
-        <span id="audioDot" class="w-2 h-2 rounded-full bg-brass-400 shadow-[0_0_8px_#e6c687]"></span>
-        <span id="audioLabel">AUDIO</span>
-      </button>
-
-      <button id="openArchiveBtn" type="button" aria-label="Open archive"
-        class="ar-glass ar-glass-active tap-target rounded-full px-3 sm:px-4 flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase cursor-pointer active:scale-95 transition-transform">
-        <span>ARCHIVE</span>
-        <span class="opacity-60">&middot;</span>
-        <span id="archiveBadgeCount">54</span>
-      </button>
-    </div>
+    <button id="openArchiveBtn" type="button" aria-label="Open archive"
+      class="ar-glass ar-glass-active tap-target rounded-full px-3 sm:px-4 flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase cursor-pointer active:scale-95 transition-transform">
+      <span>ARCHIVE</span>
+      <span class="opacity-60">&middot;</span>
+      <span id="archiveBadgeCount">54</span>
+    </button>
   </header>
 
   <!-- ========================================================= -->
@@ -194,38 +186,30 @@
   <!-- ========================================================= -->
   <main class="relative w-full h-[100dvh] overflow-hidden flex flex-col justify-between">
 
-    <div id="videoStage" class="absolute inset-0 sm:inset-[-3%] z-0 overflow-hidden bg-espresso-950">
+    <div id="videoStage" class="absolute inset-[-3%] z-0 overflow-hidden bg-espresso-950">
       <div class="ken-burns absolute inset-0 w-full h-full"></div>
 
-      <!-- Ambient blurred fill for portrait mobile screens so main image stays crisp & uncropped -->
-      <img id="spaceBackdropFill"
-        src="IMG_3319.webp"
-        alt=""
-        aria-hidden="true"
-        class="sm:hidden absolute inset-0 w-full h-full object-cover opacity-35 blur-2xl scale-110 pointer-events-none" />
-
-      <!-- Sharp foreground space photo -->
       <img id="spaceBackdrop"
         src="IMG_3319.webp"
         alt="New Orleans Writing Marathon space perspective"
-        class="absolute inset-0 w-full h-full object-contain sm:object-cover object-center opacity-95 transition-opacity duration-700 pointer-events-none" />
+        class="absolute inset-0 w-full h-full object-cover opacity-95 transition-opacity duration-700 pointer-events-none brightness-[0.6] contrast-[1.16] saturate-[0.88]" />
 
-      <div class="absolute inset-0 bg-gradient-to-t from-espresso-950/90 via-espresso-950/20 to-espresso-950/55"></div>
-      <div class="absolute inset-0" style="background: radial-gradient(circle at 50% 42%, transparent 32%, rgba(7,5,4,0.72) 100%);"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-espresso-950/92 via-espresso-950/28 to-espresso-950/60"></div>
+      <div class="absolute inset-0" style="background: radial-gradient(circle at 50% 45%, transparent 25%, rgba(7,5,4,0.82) 100%);"></div>
     </div>
 
     <!-- Transparent Ramp Gradient Behind Lower Title & Writing -->
-    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] z-[5] bg-gradient-to-t from-espresso-950/95 via-espresso-950/72 to-transparent"></div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] z-[5] bg-gradient-to-t from-espresso-950/95 via-espresso-950/70 to-transparent"></div>
 
-    <!-- Fixed-Position Title (smaller arrows, larger title) & Fixed-Height Quote Box -->
+    <!-- Fixed-Position Title Row (locked arrows, large centered title) & Fixed-Height Quote Box -->
     <section class="relative z-10 flex-1 flex flex-col items-center justify-end px-4 sm:px-12 text-center select-none pb-5 sm:pb-7">
-      <div class="w-full max-w-5xl flex items-center justify-center gap-2.5 sm:gap-4 mb-3">
+      <div class="w-full max-w-5xl flex items-center justify-between gap-3 mb-3">
         <button id="prevSpaceBtn" type="button" aria-label="Previous space"
           class="ar-glass rounded-full w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center font-mono text-xs text-brass-300/90 cursor-pointer active:scale-95 transition-transform flex-shrink-0 hover:border-brass-400/70">
           &larr;
         </button>
 
-        <h1 id="viewTitle" class="font-serif text-4xl sm:text-7xl text-ivory leading-[1.02] tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.92)]">
+        <h1 id="viewTitle" class="flex-1 text-center font-serif text-4xl sm:text-7xl text-ivory leading-[1.02] tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.92)]">
           Hotel Provincial <span class="italic text-brass-300">Courtyard</span>
         </h1>
 
@@ -713,11 +697,11 @@
       const label = document.getElementById("audioLabel");
       if (isAudioOn) {
         btn.classList.add("ar-glass-active");
-        dot.className = "w-2 h-2 rounded-full bg-brass-400 shadow-[0_0_8px_#e6c687]";
+        dot.className = "w-1.5 h-1.5 rounded-full bg-brass-400 shadow-[0_0_8px_#e6c687]";
         label.textContent = "AUDIO";
       } else {
         btn.classList.remove("ar-glass-active");
-        dot.className = "w-2 h-2 rounded-full bg-ivory/40";
+        dot.className = "w-1.5 h-1.5 rounded-full bg-ivory/40";
         label.textContent = "MUTED";
       }
     }
@@ -761,13 +745,11 @@
       document.getElementById("viewTitle").innerHTML = s.title;
 
       const backdrop = document.getElementById("spaceBackdrop");
-      const backdropFill = document.getElementById("spaceBackdropFill");
       backdrop.style.opacity = "0";
       setTimeout(() => {
         backdrop.onload = () => { backdrop.style.opacity = "0.95"; };
         backdrop.onerror = () => { backdrop.style.opacity = "0.15"; };
         backdrop.src = s.img;
-        if (backdropFill) backdropFill.src = s.img;
         if (backdrop.complete) backdrop.style.opacity = "0.95";
       }, 180);
 
@@ -780,7 +762,6 @@
 
     document.getElementById("prevSpaceBtn").addEventListener("click", () => selectSpace(currentSpace - 1));
     document.getElementById("nextSpaceBtn").addEventListener("click", () => selectSpace(currentSpace + 1));
-    document.getElementById("brandBtn").addEventListener("click", () => selectSpace(0));
 
     const videoStage = document.getElementById("videoStage");
     window.addEventListener("pointermove", (e) => {
