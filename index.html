@@ -101,6 +101,20 @@
       animation: caretBlink 0.9s steps(1) infinite;
     }
 
+    /* One-time "I am a writer." Splash Landing Page */
+    @keyframes whisperPulse {
+      0%, 100% { opacity: 0.28; transform: scale(1); }
+      50% { opacity: 0.72; transform: scale(1.22); }
+    }
+    .whisper-dot { animation: whisperPulse 3.6s ease-in-out infinite; }
+    #splashOverlay {
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.has-entered #splashOverlay {
+      opacity: 0;
+      pointer-events: none;
+    }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -115,6 +129,28 @@
   </style>
 </head>
 <body class="bg-espresso-900 text-ivory selection:bg-brass-500/30 selection:text-brass-300">
+
+  <!-- ========================================================= -->
+  <!-- ONE-TIME "I AM A WRITER." SPLASH LANDING PAGE             -->
+  <!-- ========================================================= -->
+  <div id="splashOverlay" role="button" tabindex="0" aria-label="Enter New Orleans Writing Marathon"
+    class="fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 text-center cursor-pointer select-none overflow-hidden bg-espresso-950">
+    <img
+      src="https://commons.wikimedia.org/wiki/Special:FilePath/New_Orleans_-_French_Quarter_%22Hotel_Provincial_Courtyard%22_2019.jpg?width=1600"
+      alt="Hotel Provincial Courtyard, New Orleans"
+      class="absolute inset-0 w-full h-full object-cover brightness-[0.52] contrast-[1.16] saturate-[0.84] ken-burns pointer-events-none" />
+    <div class="absolute inset-0 bg-gradient-to-t from-espresso-950/90 via-espresso-950/35 to-espresso-950/65 pointer-events-none"></div>
+    <div class="relative z-10 flex flex-col items-center">
+      <p class="font-mono text-[9.5px] tracking-[0.34em] uppercase text-brass-400/90 mb-3 drop-shadow">New Orleans Writing Marathon</p>
+      <h2 class="font-serif italic text-4xl sm:text-6xl max-w-2xl text-ivory/95 leading-snug drop-shadow-[0_4px_28px_rgba(0,0,0,0.92)]">
+        “I am a writer.”
+      </h2>
+      <p class="font-mono text-[9.5px] tracking-[0.26em] uppercase text-ivory/70 mt-6 flex items-center gap-2.5 drop-shadow">
+        <span class="whisper-dot w-1.5 h-1.5 rounded-full bg-brass-300"></span>
+        <span>Touch to enter</span>
+      </p>
+    </div>
+  </div>
 
   <!-- ========================================================= -->
   <!-- MINIMAL PERSISTENT TOP HUD                                -->
@@ -157,7 +193,7 @@
       <div class="ken-burns absolute inset-0 w-full h-full"></div>
 
       <img id="spaceBackdrop"
-        src="Provincial.jpg"
+        src="IMG_3319.webp"
         alt="New Orleans Writing Marathon space perspective"
         class="absolute inset-0 w-full h-full object-cover opacity-95 transition-opacity duration-700 pointer-events-none brightness-[0.6] contrast-[1.16] saturate-[0.88]" />
 
@@ -188,9 +224,7 @@
           &larr;
         </button>
 
-        <div id="spaceRolodex" class="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth px-1 py-1">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="spaceRolodex" class="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth px-1 py-1"></div>
 
         <button id="nextSpaceBtn" type="button" aria-label="Next space"
           class="ar-glass tap-target rounded-full w-10 h-10 flex items-center justify-center font-mono text-sm text-brass-300 cursor-pointer active:scale-95 transition-transform flex-shrink-0">
@@ -295,9 +329,6 @@
   </div>
 
   <script>
-    // =========================================================
-    // 5 IMMERSIVE SPACES (LOCAL DIRECTORY IMAGES)
-    // =========================================================
     const SPACES = [
       {
         label: "PROVINCIAL",
@@ -305,7 +336,7 @@
         sfxLabel: "SFX: WATER FOUNTAIN",
         sfxType: "fountain",
         title: `Hotel Provincial <span class="italic text-brass-300">Courtyard</span>`,
-        img: "Provincial.jpg",
+        img: "IMG_3319.webp",
         sentence: "We meet under the brick arches and string lights, where the fountain keeps time while notebooks open for the first pages of the day."
       },
       {
@@ -314,7 +345,7 @@
         sfxLabel: "SFX: PARLOR ROOM TONE",
         sfxType: "parlor",
         title: `Beauregard-Keyes <span class="italic text-brass-300">House</span>`,
-        img: "Bkhouse.jpg",
+        img: "IMG_3327.jpeg",
         sentence: "When you sit in a circle of strangers and read what you just wrote, the room shifts, and everyone is simply a writer in good company."
       },
       {
@@ -323,7 +354,7 @@
         sfxLabel: "SFX: BAR CHATTER",
         sfxType: "bar",
         title: `Napoleon <span class="italic text-brass-300">House</span>`,
-        img: "napoleon.jpg",
+        img: "IMG_3336.jpeg",
         sentence: "An afternoon in New Orleans is never just an hour—it is a little piece of eternity dropped into your hand, waiting for ink."
       },
       {
@@ -332,7 +363,7 @@
         sfxLabel: "SFX: PUB CONVERSATION",
         sfxType: "bar",
         title: `Molly's at <span class="italic text-brass-300">the Market</span>`,
-        img: "Molly.jpg",
+        img: "IMG_3313.jpeg",
         sentence: "Silhouettes in the window along Decatur Street, sharing rough drafts aloud while the evening crowd hums beneath the brass lamps."
       },
       {
@@ -341,14 +372,11 @@
         sfxLabel: "SFX: STREETCAR RAILS",
         sfxType: "streetcar",
         title: `Canal &amp; St. Charles <span class="italic text-brass-300">Streetcar</span>`,
-        img: "Streetcar.jpg",
+        img: "IMG_3345.jpeg",
         sentence: "Sunlight slats across the wooden bench, steel rails hum beneath the floor, and the whole avenue becomes a moving desk."
       }
     ];
 
-    // =========================================================
-    // COMPLETE 54-ASSET ARCHIVE
-    // =========================================================
     const ASSETS = [
       { id: "AUD-01", cat: "AUDIO", sub: "Spotify Episode", title: "NWP Radio: Writing in Good Company (2015)", url: "https://open.spotify.com/episode/2ccSyQJst7Y2u1wzmWnrYW", embedUrl: "https://open.spotify.com/embed/episode/2ccSyQJst7Y2u1wzmWnrYW" },
       { id: "AUD-02", cat: "AUDIO", sub: "Broadcast Portal", title: "KSLU 90.9 FM Station Portal", url: "https://google.com" },
@@ -407,9 +435,6 @@
       { id: "WEB-04", cat: "WEB", sub: "Virtual Map & Dates", title: "NOWM Homepage & Map", url: "https://writingmarathon.com" }
     ];
 
-    // =========================================================
-    // 13 NEW ORLEANS WRITERS LEGACY PROFILES
-    // =========================================================
     const WRITERS = [
       {
         name: "William Faulkner",
@@ -508,12 +533,31 @@
 
     let currentSpace = 0;
     let isAudioOn = true;
+    let hasEntered = false;
     let typeTimer = null;
-    let isArchiveOpen = false;
-    let isLegacyOpen = false;
-    let isViewerOpen = false;
 
     const findAsset = (id) => ASSETS.find(a => a.id === id);
+
+    // =========================================================
+    // ONE-TIME SPLASH DISMISSAL
+    // =========================================================
+    const splashOverlay = document.getElementById("splashOverlay");
+
+    function enterExperience() {
+      if (hasEntered) return;
+      hasEntered = true;
+      document.body.classList.add("has-entered");
+      setTimeout(() => {
+        if (splashOverlay) splashOverlay.style.display = "none";
+      }, 900);
+      if (isAudioOn) ensureAudioEngine();
+      selectSpace(0);
+    }
+
+    splashOverlay.addEventListener("click", enterExperience);
+    splashOverlay.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") enterExperience();
+    });
 
     // =========================================================
     // 10-SECOND TYPEWRITER EFFECT
@@ -674,14 +718,6 @@
       updateAudioUI();
     });
 
-    ["pointerdown", "touchstart", "keydown"].forEach(evt => {
-      window.addEventListener(evt, () => {
-        if (isAudioOn && (!audioCtx || audioCtx.state === "suspended")) {
-          ensureAudioEngine();
-        }
-      }, { passive: true });
-    });
-
     // =========================================================
     // ROLODEX SPACE SWITCHER
     // =========================================================
@@ -719,7 +755,7 @@
         if (backdrop.complete) backdrop.style.opacity = "0.95";
       }, 180);
 
-      typeSentence(s.sentence, 10000);
+      if (hasEntered) typeSentence(s.sentence, 10000);
       if (isAudioOn && audioCtx && audioCtx.state === "running") {
         startSpaceSfx(s.sfxType);
       }
@@ -730,7 +766,6 @@
     document.getElementById("nextSpaceBtn").addEventListener("click", () => selectSpace(currentSpace + 1));
     document.getElementById("brandBtn").addEventListener("click", () => selectSpace(0));
 
-    // Subtle first-person parallax
     const videoStage = document.getElementById("videoStage");
     window.addEventListener("pointermove", (e) => {
       if (e.pointerType === "touch") return;
@@ -747,10 +782,9 @@
     let archiveQuery = "";
 
     document.getElementById("openArchiveBtn").addEventListener("click", () => {
-      isArchiveOpen = true;
       archiveOverlay.classList.remove("hidden");
     });
-    const closeArchive = () => { isArchiveOpen = false; archiveOverlay.classList.add("hidden"); };
+    const closeArchive = () => archiveOverlay.classList.add("hidden");
     document.getElementById("closeArchiveBtn").addEventListener("click", closeArchive);
     document.getElementById("archiveBackdrop").addEventListener("click", closeArchive);
 
@@ -758,7 +792,6 @@
     const viewerFrame = document.getElementById("viewerFrame");
 
     function openInSiteViewer(asset) {
-      isViewerOpen = true;
       document.getElementById("viewerId").textContent = asset.id;
       document.getElementById("viewerTitle").textContent = asset.title;
       document.getElementById("viewerExternal").href = asset.url;
@@ -768,7 +801,6 @@
     }
 
     document.getElementById("closeViewerBtn").addEventListener("click", () => {
-      isViewerOpen = false;
       viewerOverlay.classList.add("hidden");
       viewerOverlay.classList.remove("flex");
       viewerFrame.src = "about:blank";
@@ -829,10 +861,9 @@
     // =========================================================
     const legacyOverlay = document.getElementById("legacyOverlay");
     document.getElementById("openLegacyBtn").addEventListener("click", () => {
-      isLegacyOpen = true;
       legacyOverlay.classList.remove("hidden");
     });
-    const closeLegacy = () => { isLegacyOpen = false; legacyOverlay.classList.add("hidden"); };
+    const closeLegacy = () => legacyOverlay.classList.add("hidden");
     document.getElementById("closeLegacyBtn").addEventListener("click", closeLegacy);
     document.getElementById("legacyBackdrop").addEventListener("click", closeLegacy);
 
@@ -867,7 +898,6 @@
     renderArchive();
     renderLegacy();
     updateAudioUI();
-    selectSpace(0);
   </script>
 </body>
 </html>
