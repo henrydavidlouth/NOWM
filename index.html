@@ -155,35 +155,30 @@
 
   <!-- ========================================================= -->
   <!-- MINIMAL PERSISTENT TOP HUD                                -->
-  <!-- WHY · START · ABOUT | LEGACY & ARCHIVE (SAME SIZE) | ICON -->
+  <!-- ALL TABS SAME SIZE & NOT HIGHLIGHTED | SMALL AUDIO ICON   -->
   <!-- ========================================================= -->
   <header class="fixed top-0 inset-x-0 z-50 safe-top px-3 sm:px-6 flex items-center justify-end gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
-    <button id="openWhyBtn" type="button" aria-label="Open Why rationale"
-      class="ar-glass h-9 px-3 flex items-center justify-center rounded-full font-mono text-[10px] tracking-[0.14em] uppercase text-ivory/85 whitespace-nowrap cursor-pointer active:scale-95 transition-transform hover:border-brass-400/70">
-      WHY
-    </button>
-
     <button id="openStartBtn" type="button" aria-label="Open Getting Started guide"
-      class="ar-glass h-9 px-3 flex items-center justify-center rounded-full font-mono text-[10px] tracking-[0.14em] uppercase text-ivory/85 whitespace-nowrap cursor-pointer active:scale-95 transition-transform hover:border-brass-400/70">
+      class="ar-glass h-9 px-3.5 sm:px-4 min-w-[82px] sm:min-w-[104px] flex items-center justify-center rounded-full font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-ivory/90 whitespace-nowrap cursor-pointer active:scale-95 transition-transform hover:border-brass-400/70">
       START
     </button>
 
     <button id="openAboutBtn" type="button" aria-label="Open About and Core Principles"
-      class="ar-glass h-9 px-3 flex items-center justify-center rounded-full font-mono text-[10px] tracking-[0.14em] uppercase text-ivory/85 whitespace-nowrap cursor-pointer active:scale-95 transition-transform hover:border-brass-400/70">
+      class="ar-glass h-9 px-3.5 sm:px-4 min-w-[82px] sm:min-w-[104px] flex items-center justify-center rounded-full font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-ivory/90 whitespace-nowrap cursor-pointer active:scale-95 transition-transform hover:border-brass-400/70">
       ABOUT
     </button>
 
     <button id="openLegacyBtn" type="button" aria-label="Open New Orleans Writers Legacy"
-      class="ar-glass h-9 px-3.5 sm:px-4 min-w-[96px] sm:min-w-[116px] flex items-center justify-center gap-1.5 rounded-full font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-ivory/90 whitespace-nowrap cursor-pointer active:scale-95 transition-transform hover:border-brass-400/70">
+      class="ar-glass h-9 px-3.5 sm:px-4 min-w-[82px] sm:min-w-[104px] flex items-center justify-center gap-1.5 rounded-full font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-ivory/90 whitespace-nowrap cursor-pointer active:scale-95 transition-transform hover:border-brass-400/70">
       <span>LEGACY</span>
       <span class="opacity-50 hidden sm:inline">&middot; 13</span>
     </button>
 
     <button id="openArchiveBtn" type="button" aria-label="Open archive"
-      class="ar-glass ar-glass-active h-9 px-3.5 sm:px-4 min-w-[96px] sm:min-w-[116px] flex items-center justify-center gap-1.5 rounded-full font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase whitespace-nowrap cursor-pointer active:scale-95 transition-transform">
+      class="ar-glass h-9 px-3.5 sm:px-4 min-w-[82px] sm:min-w-[104px] flex items-center justify-center gap-1.5 rounded-full font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-ivory/90 whitespace-nowrap cursor-pointer active:scale-95 transition-transform hover:border-brass-400/70">
       <span>ARCHIVE</span>
-      <span class="opacity-60">&middot;</span>
-      <span id="archiveBadgeCount">54</span>
+      <span class="opacity-50 hidden sm:inline">&middot;</span>
+      <span id="archiveBadgeCount" class="hidden sm:inline opacity-70">54</span>
     </button>
 
     <button id="audioToggleBtn" type="button" aria-label="Toggle spatial audio ambience" title="Toggle Audio"
@@ -263,57 +258,6 @@
   </main>
 
   <!-- ========================================================= -->
-  <!-- WHY OVERLAY (7 CORE RATIONALE BULLETS)                    -->
-  <!-- ========================================================= -->
-  <div id="whyOverlay" class="fixed inset-0 z-[65] hidden">
-    <div id="whyBackdrop" class="absolute inset-0 bg-espresso-950/90 backdrop-blur-lg"></div>
-    <aside class="relative mx-auto w-full max-w-3xl h-[100dvh] bg-espresso-900/95 border-x border-brass-500/20 flex flex-col">
-      <div class="safe-top px-4 sm:px-8 pb-4 border-b border-brass-500/20 flex items-center justify-between gap-3">
-        <div>
-          <div class="font-mono text-[10px] tracking-[0.26em] uppercase text-brass-400">CORE RATIONALE</div>
-          <h2 class="font-serif text-3xl sm:text-4xl text-ivory leading-none">Why <span class="italic text-brass-300">We Write</span></h2>
-        </div>
-        <button id="closeWhyBtn" type="button" aria-label="Close Why overlay"
-          class="ar-glass tap-target rounded-full px-4 font-mono text-xs tracking-[0.18em] uppercase text-brass-300 cursor-pointer active:scale-95 transition-transform">
-          CLOSE &times;
-        </button>
-      </div>
-      <div class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 safe-bottom">
-        <ul class="space-y-4">
-          <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
-            <span class="font-serif italic text-xl text-brass-300">Identity</span>
-            <span class="font-serif text-lg text-ivory/90"> — calling oneself a writer, using writing to explore one’s personal and professional lives, and taking time to write just for oneself.</span>
-          </li>
-          <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
-            <span class="font-serif italic text-xl text-brass-300">Choice</span>
-            <span class="font-serif text-lg text-ivory/90"> — in location, group, writing topics.</span>
-          </li>
-          <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
-            <span class="font-serif italic text-xl text-brass-300">Diversity</span>
-            <span class="font-serif text-lg text-ivory/90"> — difference in personality, background, writing ability, interest.</span>
-          </li>
-          <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
-            <span class="font-serif italic text-xl text-brass-300">Spontaneity</span>
-            <span class="font-serif text-lg text-ivory/90"> — going wherever your feet take you, writing in and for the moment, not worrying about revision and publication.</span>
-          </li>
-          <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
-            <span class="font-serif italic text-xl text-brass-300">Risk</span>
-            <span class="font-serif text-lg text-ivory/90"> — putting yourself out there, taking a chance with where you go and what you write.</span>
-          </li>
-          <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
-            <span class="font-serif italic text-xl text-brass-300">Trust</span>
-            <span class="font-serif text-lg text-ivory/90"> — in the writing process, in other writers, yourself, the world, the word.</span>
-          </li>
-          <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
-            <span class="font-serif italic text-xl text-brass-300">Pleasure</span>
-            <span class="font-serif text-lg text-ivory/90"> — which comes from the act of writing itself, from being in the company of other writers, and from exploring new and old places as a writer.</span>
-          </li>
-        </ul>
-      </div>
-    </aside>
-  </div>
-
-  <!-- ========================================================= -->
   <!-- GETTING STARTED OVERLAY (REPLICABLE MODEL)                -->
   <!-- ========================================================= -->
   <div id="startOverlay" class="fixed inset-0 z-[65] hidden">
@@ -372,7 +316,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- ABOUT OVERLAY (HOW IT WORKS & CORE PRINCIPLES SUMMARY)    -->
+  <!-- ABOUT OVERLAY (HOW IT WORKS + CORE PRINCIPLES + WHY)      -->
   <!-- ========================================================= -->
   <div id="aboutOverlay" class="fixed inset-0 z-[65] hidden">
     <div id="aboutBackdrop" class="absolute inset-0 bg-espresso-950/90 backdrop-blur-lg"></div>
@@ -390,7 +334,7 @@
       <div class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 space-y-4 safe-bottom">
         <div class="ar-glass rounded-xl p-5 border border-brass-500/20">
           <p class="font-serif text-xl leading-relaxed text-ivory/95">
-            The <span class="text-brass-300">New Orleans Writing Marathon (NOWM)</span> is a communal, place-based writing retreat—running since 1994—where writers move through cafés, pubs, courtyards, and landmarks (especially in the French Quarter) for timed bursts of writing and non-critique read-arounds.[cite: 8]
+            The <span class="text-brass-300">New Orleans Writing Marathon (NOWM)</span> is a communal, place-based writing retreat—running since 1994—where writers move through cafés, pubs, courtyards, and landmarks (especially in the French Quarter) for timed bursts of writing and non-critique read-arounds.
           </p>
         </div>
 
@@ -399,15 +343,53 @@
           <ul class="space-y-2.5 font-serif text-lg text-ivory/90">
             <li><span class="text-brass-300">Format:</span> Short, timed writing sprints (inspired by Natalie Goldberg) paired with Hemingway-style city roaming, food, drink, and read-arounds—typically ranging from a single session to a multi-day retreat (such as the June 15–17, 2026 retreat).</li>
             <li><span class="text-brass-300">Read-around rule:</span> Listeners respond with a simple <span class="italic">“Thank you”</span> rather than critique.</li>
-            <li><span class="text-brass-300">NWP roots:</span> Grounded in National Writing Project and Southeastern Louisiana Writing Project traditions—identity as a writer, choice, spontaneity, risk, and trust.[cite: 8]</li>
+            <li><span class="text-brass-300">NWP roots:</span> Grounded in National Writing Project and Southeastern Louisiana Writing Project traditions—identity as a writer, choice, spontaneity, risk, and trust.</li>
           </ul>
         </div>
 
         <div class="ar-glass rounded-xl p-5 border border-brass-500/20 space-y-2">
           <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-brass-400">Leadership &amp; Calendar</div>
           <p class="font-serif text-lg text-ivory/90 leading-relaxed">
-            Founded and led by <span class="text-brass-300">Dr. Richard Louth</span> (former Southeastern Louisiana University English professor), with <span class="text-brass-300">Tracy Cunningham</span> (Co-Director) and <span class="text-brass-300">Susan Martens</span>.[cite: 8]
+            Founded and led by <span class="text-brass-300">Dr. Richard Louth</span> (former Southeastern Louisiana University English professor), with <span class="text-brass-300">Tracy Cunningham</span> (Co-Director) and <span class="text-brass-300">Susan Martens</span>.
           </p>
+        </div>
+
+        <!-- WHY RATIONALE (MOVED TO BOTTOM OF ABOUT) -->
+        <div class="pt-4 border-t border-brass-500/20 space-y-3">
+          <div>
+            <div class="font-mono text-[10px] tracking-[0.26em] uppercase text-brass-400">CORE RATIONALE</div>
+            <h3 class="font-serif text-2xl sm:text-3xl text-ivory leading-tight mt-0.5">Why <span class="italic text-brass-300">We Write</span></h3>
+          </div>
+          <ul class="space-y-3">
+            <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
+              <span class="font-serif italic text-xl text-brass-300">Identity</span>
+              <span class="font-serif text-lg text-ivory/90"> — calling oneself a writer, using writing to explore one’s personal and professional lives, and taking time to write just for oneself.</span>
+            </li>
+            <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
+              <span class="font-serif italic text-xl text-brass-300">Choice</span>
+              <span class="font-serif text-lg text-ivory/90"> — in location, group, writing topics.</span>
+            </li>
+            <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
+              <span class="font-serif italic text-xl text-brass-300">Diversity</span>
+              <span class="font-serif text-lg text-ivory/90"> — difference in personality, background, writing ability, interest.</span>
+            </li>
+            <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
+              <span class="font-serif italic text-xl text-brass-300">Spontaneity</span>
+              <span class="font-serif text-lg text-ivory/90"> — going wherever your feet take you, writing in and for the moment, not worrying about revision and publication.</span>
+            </li>
+            <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
+              <span class="font-serif italic text-xl text-brass-300">Risk</span>
+              <span class="font-serif text-lg text-ivory/90"> — putting yourself out there, taking a chance with where you go and what you write.</span>
+            </li>
+            <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
+              <span class="font-serif italic text-xl text-brass-300">Trust</span>
+              <span class="font-serif text-lg text-ivory/90"> — in the writing process, in other writers, yourself, the world, the word.</span>
+            </li>
+            <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
+              <span class="font-serif italic text-xl text-brass-300">Pleasure</span>
+              <span class="font-serif text-lg text-ivory/90"> — which comes from the act of writing itself, from being in the company of other writers, and from exploring new and old places as a writer.</span>
+            </li>
+          </ul>
         </div>
       </div>
     </aside>
@@ -931,7 +913,7 @@
     }, { passive: true });
 
     // =========================================================
-    // OVERLAY WIRING (WHY, START, ABOUT, ARCHIVE, LEGACY)
+    // OVERLAY WIRING (START, ABOUT, ARCHIVE, LEGACY)
     // =========================================================
     function wireOverlay(openBtnId, overlayId, closeBtnId, backdropId) {
       const overlay = document.getElementById(overlayId);
@@ -941,7 +923,6 @@
       document.getElementById(backdropId).addEventListener("click", close);
     }
 
-    wireOverlay("openWhyBtn", "whyOverlay", "closeWhyBtn", "whyBackdrop");
     wireOverlay("openStartBtn", "startOverlay", "closeStartBtn", "startBackdrop");
     wireOverlay("openAboutBtn", "aboutOverlay", "closeAboutBtn", "aboutBackdrop");
     wireOverlay("openArchiveBtn", "archiveOverlay", "closeArchiveBtn", "archiveBackdrop");
