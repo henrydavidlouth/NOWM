@@ -154,26 +154,50 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MINIMAL PERSISTENT TOP HUD (NO NOWM LOGO, SMALLER AUDIO)  -->
+  <!-- MINIMAL PERSISTENT TOP HUD                                -->
+  <!-- WHY · START · ABOUT | LEGACY & ARCHIVE (SAME SIZE) | ICON -->
   <!-- ========================================================= -->
-  <header class="fixed top-0 inset-x-0 z-50 safe-top px-3 sm:px-6 flex items-center justify-end gap-1.5 sm:gap-2">
+  <header class="fixed top-0 inset-x-0 z-50 safe-top px-3 sm:px-6 flex items-center justify-end gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+    <button id="openWhyBtn" type="button" aria-label="Open Why rationale"
+      class="ar-glass h-9 px-3 flex items-center justify-center rounded-full font-mono text-[10px] tracking-[0.14em] uppercase text-ivory/85 whitespace-nowrap cursor-pointer active:scale-95 transition-transform hover:border-brass-400/70">
+      WHY
+    </button>
+
+    <button id="openStartBtn" type="button" aria-label="Open Getting Started guide"
+      class="ar-glass h-9 px-3 flex items-center justify-center rounded-full font-mono text-[10px] tracking-[0.14em] uppercase text-ivory/85 whitespace-nowrap cursor-pointer active:scale-95 transition-transform hover:border-brass-400/70">
+      START
+    </button>
+
+    <button id="openAboutBtn" type="button" aria-label="Open About and Core Principles"
+      class="ar-glass h-9 px-3 flex items-center justify-center rounded-full font-mono text-[10px] tracking-[0.14em] uppercase text-ivory/85 whitespace-nowrap cursor-pointer active:scale-95 transition-transform hover:border-brass-400/70">
+      ABOUT
+    </button>
+
     <button id="openLegacyBtn" type="button" aria-label="Open New Orleans Writers Legacy"
-      class="ar-glass tap-target rounded-full px-3 sm:px-4 flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-ivory/90 cursor-pointer active:scale-95 transition-transform hover:border-brass-400/70">
+      class="ar-glass h-9 px-3.5 sm:px-4 min-w-[96px] sm:min-w-[116px] flex items-center justify-center gap-1.5 rounded-full font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-ivory/90 whitespace-nowrap cursor-pointer active:scale-95 transition-transform hover:border-brass-400/70">
       <span>LEGACY</span>
       <span class="opacity-50 hidden sm:inline">&middot; 13</span>
     </button>
 
-    <button id="audioToggleBtn" type="button" aria-label="Toggle spatial audio ambience"
-      class="ar-glass ar-glass-active rounded-full h-7 px-2.5 sm:px-3 flex items-center gap-1.5 font-mono text-[9px] tracking-[0.14em] uppercase cursor-pointer active:scale-95 transition-transform">
-      <span id="audioDot" class="w-1.5 h-1.5 rounded-full bg-brass-400 shadow-[0_0_8px_#e6c687]"></span>
-      <span id="audioLabel">AUDIO</span>
-    </button>
-
     <button id="openArchiveBtn" type="button" aria-label="Open archive"
-      class="ar-glass ar-glass-active tap-target rounded-full px-3 sm:px-4 flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase cursor-pointer active:scale-95 transition-transform">
+      class="ar-glass ar-glass-active h-9 px-3.5 sm:px-4 min-w-[96px] sm:min-w-[116px] flex items-center justify-center gap-1.5 rounded-full font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase whitespace-nowrap cursor-pointer active:scale-95 transition-transform">
       <span>ARCHIVE</span>
       <span class="opacity-60">&middot;</span>
       <span id="archiveBadgeCount">54</span>
+    </button>
+
+    <button id="audioToggleBtn" type="button" aria-label="Toggle spatial audio ambience" title="Toggle Audio"
+      class="ar-glass ar-glass-active w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 cursor-pointer active:scale-95 transition-transform">
+      <svg id="audioIconOn" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <svg id="audioIconOff" class="w-3.5 h-3.5 hidden opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
     </button>
   </header>
 
@@ -237,6 +261,157 @@
       </div>
     </footer>
   </main>
+
+  <!-- ========================================================= -->
+  <!-- WHY OVERLAY (7 CORE RATIONALE BULLETS)                    -->
+  <!-- ========================================================= -->
+  <div id="whyOverlay" class="fixed inset-0 z-[65] hidden">
+    <div id="whyBackdrop" class="absolute inset-0 bg-espresso-950/90 backdrop-blur-lg"></div>
+    <aside class="relative mx-auto w-full max-w-3xl h-[100dvh] bg-espresso-900/95 border-x border-brass-500/20 flex flex-col">
+      <div class="safe-top px-4 sm:px-8 pb-4 border-b border-brass-500/20 flex items-center justify-between gap-3">
+        <div>
+          <div class="font-mono text-[10px] tracking-[0.26em] uppercase text-brass-400">CORE RATIONALE</div>
+          <h2 class="font-serif text-3xl sm:text-4xl text-ivory leading-none">Why <span class="italic text-brass-300">We Write</span></h2>
+        </div>
+        <button id="closeWhyBtn" type="button" aria-label="Close Why overlay"
+          class="ar-glass tap-target rounded-full px-4 font-mono text-xs tracking-[0.18em] uppercase text-brass-300 cursor-pointer active:scale-95 transition-transform">
+          CLOSE &times;
+        </button>
+      </div>
+      <div class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 safe-bottom">
+        <ul class="space-y-4">
+          <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
+            <span class="font-serif italic text-xl text-brass-300">Identity</span>
+            <span class="font-serif text-lg text-ivory/90"> — calling oneself a writer, using writing to explore one’s personal and professional lives, and taking time to write just for oneself.</span>
+          </li>
+          <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
+            <span class="font-serif italic text-xl text-brass-300">Choice</span>
+            <span class="font-serif text-lg text-ivory/90"> — in location, group, writing topics.</span>
+          </li>
+          <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
+            <span class="font-serif italic text-xl text-brass-300">Diversity</span>
+            <span class="font-serif text-lg text-ivory/90"> — difference in personality, background, writing ability, interest.</span>
+          </li>
+          <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
+            <span class="font-serif italic text-xl text-brass-300">Spontaneity</span>
+            <span class="font-serif text-lg text-ivory/90"> — going wherever your feet take you, writing in and for the moment, not worrying about revision and publication.</span>
+          </li>
+          <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
+            <span class="font-serif italic text-xl text-brass-300">Risk</span>
+            <span class="font-serif text-lg text-ivory/90"> — putting yourself out there, taking a chance with where you go and what you write.</span>
+          </li>
+          <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
+            <span class="font-serif italic text-xl text-brass-300">Trust</span>
+            <span class="font-serif text-lg text-ivory/90"> — in the writing process, in other writers, yourself, the world, the word.</span>
+          </li>
+          <li class="ar-glass rounded-xl p-4 sm:p-5 border border-brass-500/20">
+            <span class="font-serif italic text-xl text-brass-300">Pleasure</span>
+            <span class="font-serif text-lg text-ivory/90"> — which comes from the act of writing itself, from being in the company of other writers, and from exploring new and old places as a writer.</span>
+          </li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- GETTING STARTED OVERLAY (REPLICABLE MODEL)                -->
+  <!-- ========================================================= -->
+  <div id="startOverlay" class="fixed inset-0 z-[65] hidden">
+    <div id="startBackdrop" class="absolute inset-0 bg-espresso-950/90 backdrop-blur-lg"></div>
+    <aside class="relative mx-auto w-full max-w-3xl h-[100dvh] bg-espresso-900/95 border-x border-brass-500/20 flex flex-col">
+      <div class="safe-top px-4 sm:px-8 pb-4 border-b border-brass-500/20 flex items-center justify-between gap-3">
+        <div>
+          <div class="font-mono text-[10px] tracking-[0.26em] uppercase text-brass-400">REPLICABLE FIELD GUIDE</div>
+          <h2 class="font-serif text-3xl sm:text-4xl text-ivory leading-none">Getting <span class="italic text-brass-300">Started</span></h2>
+        </div>
+        <button id="closeStartBtn" type="button" aria-label="Close Getting Started overlay"
+          class="ar-glass tap-target rounded-full px-4 font-mono text-xs tracking-[0.18em] uppercase text-brass-300 cursor-pointer active:scale-95 transition-transform">
+          CLOSE &times;
+        </button>
+      </div>
+      <div class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 space-y-4 safe-bottom">
+        <div class="ar-glass rounded-xl p-5 border border-brass-500/20">
+          <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-brass-400 mb-2">What Happens</div>
+          <p class="font-serif text-lg leading-relaxed text-ivory/90">
+            Writers gather at a home base, claim the identity <span class="italic text-brass-300">“I am a writer,”</span> then break into small groups (3–5) to walk their city. At each stop—a café, courtyard, bench, or pub—everyone writes spontaneously in timed bursts (10–20 minutes) and reads their raw draft aloud with zero critique.
+          </p>
+        </div>
+
+        <div class="ar-glass rounded-xl p-5 border border-brass-500/20">
+          <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-brass-400 mb-2">How to Run One (4 Steps)</div>
+          <ol class="list-decimal list-inside space-y-2 font-serif text-lg text-ivory/90">
+            <li><span class="text-brass-300">Kick off together:</span> Introduce the ground rules, hand out maps or neighborhood hints, and set a return time.</li>
+            <li><span class="text-brass-300">Form small groups:</span> Mix strangers and friends; pick a route on the fly based on weather, curiosity, and appetite.</li>
+            <li><span class="text-brass-300">Write &amp; read around:</span> Pick a stop, set a timer, write nonstop without worrying about revision, then share aloud. After each reader finishes, listeners simply say <span class="italic text-brass-300">“Thank you.”</span></li>
+            <li><span class="text-brass-300">Regroup &amp; celebrate:</span> Reconvene at the end of the session or retreat for a final open-mic reading where everyone shares one piece they wrote that day.</li>
+          </ol>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="ar-glass rounded-xl p-5 border border-brass-500/20">
+            <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-brass-400 mb-2">What Leaders Do</div>
+            <ul class="space-y-2 font-serif text-[17px] text-ivory/90">
+              <li>&bull; Set a welcoming, non-evaluative tone from the first minute.</li>
+              <li>&bull; Pick the starting hub and closing gathering spot.</li>
+              <li>&bull; Model risk-taking by writing alongside everyone else.</li>
+              <li>&bull; Keep time lightly and protect the no-critique rule.</li>
+            </ul>
+          </div>
+          <div class="ar-glass rounded-xl p-5 border border-brass-500/20">
+            <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-brass-400 mb-2">What Participants Do</div>
+            <ul class="space-y-2 font-serif text-[17px] text-ivory/90">
+              <li>&bull; Bring a notebook, favorite pen, and open curiosity.</li>
+              <li>&bull; Write whatever arrives—notes, poems, scenes, rants.</li>
+              <li>&bull; Share aloud (or pass freely) without apologizing for drafts.</li>
+              <li>&bull; Listen generously and respond only with <span class="italic text-brass-300">“Thank you.”</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- ABOUT OVERLAY (HOW IT WORKS & CORE PRINCIPLES SUMMARY)    -->
+  <!-- ========================================================= -->
+  <div id="aboutOverlay" class="fixed inset-0 z-[65] hidden">
+    <div id="aboutBackdrop" class="absolute inset-0 bg-espresso-950/90 backdrop-blur-lg"></div>
+    <aside class="relative mx-auto w-full max-w-3xl h-[100dvh] bg-espresso-900/95 border-x border-brass-500/20 flex flex-col">
+      <div class="safe-top px-4 sm:px-8 pb-4 border-b border-brass-500/20 flex items-center justify-between gap-3">
+        <div>
+          <div class="font-mono text-[10px] tracking-[0.26em] uppercase text-brass-400">OVERVIEW // EST. 1994</div>
+          <h2 class="font-serif text-3xl sm:text-4xl text-ivory leading-none">About <span class="italic text-brass-300">NOWM</span></h2>
+        </div>
+        <button id="closeAboutBtn" type="button" aria-label="Close About overlay"
+          class="ar-glass tap-target rounded-full px-4 font-mono text-xs tracking-[0.18em] uppercase text-brass-300 cursor-pointer active:scale-95 transition-transform">
+          CLOSE &times;
+        </button>
+      </div>
+      <div class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 space-y-4 safe-bottom">
+        <div class="ar-glass rounded-xl p-5 border border-brass-500/20">
+          <p class="font-serif text-xl leading-relaxed text-ivory/95">
+            The <span class="text-brass-300">New Orleans Writing Marathon (NOWM)</span> is a communal, place-based writing retreat—running since 1994—where writers move through cafés, pubs, courtyards, and landmarks (especially in the French Quarter) for timed bursts of writing and non-critique read-arounds.[cite: 8]
+          </p>
+        </div>
+
+        <div class="ar-glass rounded-xl p-5 border border-brass-500/20 space-y-3">
+          <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-brass-400">How It Works &amp; Core Principles</div>
+          <ul class="space-y-2.5 font-serif text-lg text-ivory/90">
+            <li><span class="text-brass-300">Format:</span> Short, timed writing sprints (inspired by Natalie Goldberg) paired with Hemingway-style city roaming, food, drink, and read-arounds—typically ranging from a single session to a multi-day retreat (such as the June 15–17, 2026 retreat).</li>
+            <li><span class="text-brass-300">Read-around rule:</span> Listeners respond with a simple <span class="italic">“Thank you”</span> rather than critique.</li>
+            <li><span class="text-brass-300">NWP roots:</span> Grounded in National Writing Project and Southeastern Louisiana Writing Project traditions—identity as a writer, choice, spontaneity, risk, and trust.[cite: 8]</li>
+          </ul>
+        </div>
+
+        <div class="ar-glass rounded-xl p-5 border border-brass-500/20 space-y-2">
+          <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-brass-400">Leadership &amp; Calendar</div>
+          <p class="font-serif text-lg text-ivory/90 leading-relaxed">
+            Founded and led by <span class="text-brass-300">Dr. Richard Louth</span> (former Southeastern Louisiana University English professor), with <span class="text-brass-300">Tracy Cunningham</span> (Co-Director) and <span class="text-brass-300">Susan Martens</span>.[cite: 8]
+          </p>
+        </div>
+      </div>
+    </aside>
+  </div>
 
   <!-- ========================================================= -->
   <!-- ARCHIVE DRAWER (ALL CONTENT LINKS LIVE HERE)              -->
@@ -677,16 +852,16 @@
 
     function updateAudioUI() {
       const btn = document.getElementById("audioToggleBtn");
-      const dot = document.getElementById("audioDot");
-      const label = document.getElementById("audioLabel");
+      const iconOn = document.getElementById("audioIconOn");
+      const iconOff = document.getElementById("audioIconOff");
       if (isAudioOn) {
         btn.classList.add("ar-glass-active");
-        dot.className = "w-1.5 h-1.5 rounded-full bg-brass-400 shadow-[0_0_8px_#e6c687]";
-        label.textContent = "AUDIO";
+        iconOn.classList.remove("hidden");
+        iconOff.classList.add("hidden");
       } else {
         btn.classList.remove("ar-glass-active");
-        dot.className = "w-1.5 h-1.5 rounded-full bg-ivory/40";
-        label.textContent = "MUTED";
+        iconOn.classList.add("hidden");
+        iconOff.classList.remove("hidden");
       }
     }
 
@@ -756,18 +931,24 @@
     }, { passive: true });
 
     // =========================================================
-    // ARCHIVE DRAWER & FRAMED VIEWER
+    // OVERLAY WIRING (WHY, START, ABOUT, ARCHIVE, LEGACY)
     // =========================================================
-    const archiveOverlay = document.getElementById("archiveOverlay");
+    function wireOverlay(openBtnId, overlayId, closeBtnId, backdropId) {
+      const overlay = document.getElementById(overlayId);
+      const close = () => overlay.classList.add("hidden");
+      document.getElementById(openBtnId).addEventListener("click", () => overlay.classList.remove("hidden"));
+      document.getElementById(closeBtnId).addEventListener("click", close);
+      document.getElementById(backdropId).addEventListener("click", close);
+    }
+
+    wireOverlay("openWhyBtn", "whyOverlay", "closeWhyBtn", "whyBackdrop");
+    wireOverlay("openStartBtn", "startOverlay", "closeStartBtn", "startBackdrop");
+    wireOverlay("openAboutBtn", "aboutOverlay", "closeAboutBtn", "aboutBackdrop");
+    wireOverlay("openArchiveBtn", "archiveOverlay", "closeArchiveBtn", "archiveBackdrop");
+    wireOverlay("openLegacyBtn", "legacyOverlay", "closeLegacyBtn", "legacyBackdrop");
+
     let archiveFilter = "ALL";
     let archiveQuery = "";
-
-    document.getElementById("openArchiveBtn").addEventListener("click", () => {
-      archiveOverlay.classList.remove("hidden");
-    });
-    const closeArchive = () => archiveOverlay.classList.add("hidden");
-    document.getElementById("closeArchiveBtn").addEventListener("click", closeArchive);
-    document.getElementById("archiveBackdrop").addEventListener("click", closeArchive);
 
     const viewerOverlay = document.getElementById("viewerOverlay");
     const viewerFrame = document.getElementById("viewerFrame");
@@ -836,17 +1017,6 @@
       archiveQuery = e.target.value;
       renderArchive();
     });
-
-    // =========================================================
-    // NEW ORLEANS WRITERS LEGACY OVERLAY
-    // =========================================================
-    const legacyOverlay = document.getElementById("legacyOverlay");
-    document.getElementById("openLegacyBtn").addEventListener("click", () => {
-      legacyOverlay.classList.remove("hidden");
-    });
-    const closeLegacy = () => legacyOverlay.classList.add("hidden");
-    document.getElementById("closeLegacyBtn").addEventListener("click", closeLegacy);
-    document.getElementById("legacyBackdrop").addEventListener("click", closeLegacy);
 
     function initials(name) {
       return name.split(" ").map(p => p[0]).slice(0, 2).join("");
