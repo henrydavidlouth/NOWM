@@ -5,12 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>NOWM // Spatial AR</title>
 
-  <!-- Fonts: Editorial Serif & Crisp HUD Monospace -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -46,14 +44,12 @@
       --ivory: #f0e9df;
     }
 
-    * {
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { -webkit-tap-highlight-color: transparent; }
 
     html, body {
       background-color: var(--espresso);
       color: var(--ivory);
-      overflow-x: hidden;
+      overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -68,43 +64,41 @@
     }
 
     .ar-glass-active {
-      background: rgba(200, 162, 88, 0.18);
-      border-color: rgba(230, 198, 135, 0.8);
+      background: rgba(200, 162, 88, 0.2);
+      border-color: rgba(230, 198, 135, 0.85);
       color: #f0d8a8;
     }
 
     .tap-target {
-      min-height: 36px;
-      min-width: 36px;
+      min-height: 38px;
+      min-width: 38px;
     }
 
     @keyframes kenBurns {
       0% { transform: scale(1.0) translate(0%, 0%); }
-      50% { transform: scale(1.08) translate(-1.5%, -1%); }
+      50% { transform: scale(1.07) translate(-1.2%, -0.8%); }
       100% { transform: scale(1.0) translate(0%, 0%); }
     }
     .ken-burns {
-      animation: kenBurns 22s ease-in-out infinite;
+      animation: kenBurns 24s ease-in-out infinite;
       background:
-        radial-gradient(circle at 28% 35%, rgba(200, 162, 88, 0.24) 0%, transparent 45%),
-        radial-gradient(circle at 75% 65%, rgba(110, 62, 28, 0.36) 0%, transparent 52%),
+        radial-gradient(circle at 28% 35%, rgba(200, 162, 88, 0.22) 0%, transparent 46%),
+        radial-gradient(circle at 75% 65%, rgba(110, 62, 28, 0.34) 0%, transparent 52%),
         linear-gradient(160deg, #1b1511 0%, #0c0a09 55%, #070504 100%);
     }
 
-    @keyframes waveBeat {
-      0%, 100% { height: 22%; }
-      50% { height: 95%; }
+    @keyframes caretBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
     }
-    .wave-bar {
-      width: 3px;
-      border-radius: 999px;
-      background: linear-gradient(to top, #a3803c, #f0d8a8);
-      animation: waveBeat 1.2s ease-in-out infinite;
-    }
-    .wave-paused .wave-bar {
-      animation-play-state: paused;
-      height: 25% !important;
-      opacity: 0.45;
+    .type-caret {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      background: #e6c687;
+      margin-left: 3px;
+      vertical-align: -0.15em;
+      animation: caretBlink 0.9s steps(1) infinite;
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -113,34 +107,6 @@
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: #070504; }
     ::-webkit-scrollbar-thumb { background: #3b2f1d; border-radius: 999px; }
-
-    /* HUD Auto-Hide System */
-    .hud-chrome {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(6px);
-      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .hud-chrome-top { transform: translateY(-6px); }
-    body.hud-visible .hud-chrome {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateY(0);
-    }
-
-    /* One-time Splash Intro */
-    @keyframes whisperPulse {
-      0%, 100% { opacity: 0.25; transform: scale(1); }
-      50% { opacity: 0.65; transform: scale(1.22); }
-    }
-    .whisper-dot { animation: whisperPulse 3.6s ease-in-out infinite; }
-    #introOverlay {
-      transition: opacity 0.85s ease;
-    }
-    body.has-entered #introOverlay {
-      opacity: 0;
-      pointer-events: none;
-    }
 
     #videoStage {
       transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
@@ -151,23 +117,9 @@
 <body class="bg-espresso-900 text-ivory selection:bg-brass-500/30 selection:text-brass-300">
 
   <!-- ========================================================= -->
-  <!-- ONE-TIME "I AM A WRITER." SPLASH INTRO                    -->
+  <!-- MINIMAL PERSISTENT TOP HUD                                -->
   <!-- ========================================================= -->
-  <div id="introOverlay" class="fixed inset-0 z-30 flex flex-col items-center justify-center px-6 text-center pointer-events-none select-none">
-    <p class="font-mono text-[9px] tracking-[0.34em] uppercase text-brass-400/80 mb-3">New Orleans Writing Marathon</p>
-    <h2 class="font-serif italic text-3xl sm:text-5xl max-w-2xl text-ivory/95 leading-snug drop-shadow-[0_4px_28px_rgba(0,0,0,0.9)]">
-      “I am a writer.”
-    </h2>
-    <p class="font-mono text-[9px] tracking-[0.26em] uppercase text-ivory/55 mt-5 flex items-center gap-2">
-      <span class="whisper-dot w-1.5 h-1.5 rounded-full bg-brass-300"></span>
-      <span>Touch to enter</span>
-    </p>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- PERSISTENT MINIMAL TOP HUD                                -->
-  <!-- ========================================================= -->
-  <header class="hud-chrome hud-chrome-top fixed top-0 inset-x-0 z-50 safe-top px-3 sm:px-6 flex items-center justify-between gap-2">
+  <header class="fixed top-0 inset-x-0 z-50 safe-top px-3 sm:px-6 flex items-center justify-between gap-2">
     <button id="brandBtn" type="button"
       class="ar-glass tap-target rounded-full px-4 flex items-center gap-2.5 font-mono text-xs tracking-[0.22em] uppercase text-brass-300 cursor-pointer active:scale-95 transition-transform">
       <span class="w-2 h-2 rounded-full bg-brass-400"></span>
@@ -175,96 +127,78 @@
     </button>
 
     <div class="flex items-center gap-1.5 sm:gap-2">
-      <button id="voiceToggleBtn" type="button" aria-label="Toggle spoken word narration"
-        class="ar-glass ar-glass-active tap-target rounded-full px-3 sm:px-3.5 flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-ivory cursor-pointer active:scale-95 transition-transform">
-        <span id="voiceDot" class="w-1.5 h-1.5 rounded-full bg-brass-400 shadow-[0_0_8px_#e6c687]"></span>
-        <span id="voiceLabel">VOICE ON</span>
+      <button id="openLegacyBtn" type="button" aria-label="Open New Orleans Writers Legacy"
+        class="ar-glass tap-target rounded-full px-3 sm:px-4 flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-ivory/90 cursor-pointer active:scale-95 transition-transform hover:border-brass-400/70">
+        <span>LEGACY</span>
+        <span class="opacity-50 hidden sm:inline">&middot; 13</span>
       </button>
 
       <button id="audioToggleBtn" type="button" aria-label="Toggle spatial audio ambience"
-        class="ar-glass ar-glass-active tap-target rounded-full px-3 sm:px-4 flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-ivory cursor-pointer active:scale-95 transition-transform">
+        class="ar-glass ar-glass-active tap-target rounded-full px-3 sm:px-4 flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase cursor-pointer active:scale-95 transition-transform">
         <span id="audioDot" class="w-2 h-2 rounded-full bg-brass-400 shadow-[0_0_8px_#e6c687]"></span>
         <span id="audioLabel">AUDIO</span>
       </button>
 
-      <button id="openVaultBtn" type="button" aria-label="Open asset vault"
+      <button id="openArchiveBtn" type="button" aria-label="Open archive"
         class="ar-glass ar-glass-active tap-target rounded-full px-3 sm:px-4 flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase cursor-pointer active:scale-95 transition-transform">
-        <span>VAULT</span>
+        <span>ARCHIVE</span>
         <span class="opacity-60">&middot;</span>
-        <span id="vaultBadgeCount">54</span>
+        <span id="archiveBadgeCount">54</span>
       </button>
     </div>
   </header>
 
   <!-- ========================================================= -->
-  <!-- FULL-BLEED 100dvh SPATIAL STAGE                           -->
+  <!-- FULL-BLEED 100dvh IMMERSIVE SPACE STAGE                   -->
   <!-- ========================================================= -->
   <main class="relative w-full h-[100dvh] overflow-hidden flex flex-col justify-between">
 
     <div id="videoStage" class="absolute inset-[-3%] z-0 overflow-hidden bg-espresso-950">
       <div class="ken-burns absolute inset-0 w-full h-full"></div>
-      <video id="courtyardVideo"
-        class="absolute inset-0 w-full h-full object-cover opacity-85 transition-opacity duration-700"
-        autoplay muted loop playsinline preload="auto"
-        poster="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1800&q=80">
-        <source src="https://assets.mixkit.co/videos/preview/mixkit-courtyard-of-an-old-building-with-a-fountain-42934-large.mp4" type="video/mp4" />
-        <source src="https://assets.mixkit.co/videos/preview/mixkit-narrow-street-in-a-historic-city-at-night-41573-large.mp4" type="video/mp4" />
-      </video>
 
       <img id="spaceBackdrop"
-        src="https://commons.wikimedia.org/wiki/Special:FilePath/New_Orleans_-_French_Quarter_%22Hotel_Provincial_Courtyard%22_2019.jpg?width=1600"
-        alt="First-person venue perspective"
-        class="absolute inset-0 w-full h-full object-cover opacity-95 transition-opacity duration-700 pointer-events-none brightness-[0.58] contrast-[1.18] saturate-[0.82]" />
+        src="Provincial.jpg"
+        alt="New Orleans Writing Marathon space perspective"
+        class="absolute inset-0 w-full h-full object-cover opacity-95 transition-opacity duration-700 pointer-events-none brightness-[0.6] contrast-[1.16] saturate-[0.88]" />
 
-      <div class="absolute inset-0 bg-gradient-to-t from-espresso-950/90 via-espresso-950/35 to-espresso-950/65"></div>
-      <div class="absolute inset-0" style="background: radial-gradient(circle at 50% 44%, transparent 25%, rgba(7,5,4,0.82) 100%);"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-espresso-950/92 via-espresso-950/28 to-espresso-950/60"></div>
+      <div class="absolute inset-0" style="background: radial-gradient(circle at 50% 45%, transparent 25%, rgba(7,5,4,0.82) 100%);"></div>
     </div>
 
-    <div class="hud-chrome relative z-10 mt-auto w-full max-w-6xl mx-auto px-4 sm:px-6 pb-4 sm:pb-6 flex flex-col gap-3.5">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <div class="flex items-center gap-2 mb-1">
-            <span id="viewTag" class="font-mono text-[10px] tracking-[0.22em] uppercase text-brass-400">COURTYARD // POV</span>
-            <span class="font-mono text-[9px] text-ivory/35">&middot;</span>
-            <span id="sfxTag" class="font-mono text-[9px] tracking-[0.16em] uppercase text-ivory/55">SFX: WATER FOUNTAIN</span>
-          </div>
-          <h1 id="viewTitle" class="font-serif text-3xl sm:text-5xl text-ivory leading-none tracking-tight">Hotel Provincial <span class="italic text-brass-300">Courtyard</span></h1>
-          <p id="spaceExcerpt" class="font-serif italic text-sm sm:text-base text-ivory/75 max-w-xl mt-2 leading-snug"></p>
+    <!-- Centered Typewriter Sentence -->
+    <section class="relative z-10 flex-1 flex flex-col items-center justify-center px-6 sm:px-12 text-center pointer-events-none select-none pt-16">
+      <div class="flex items-center gap-2 mb-3">
+        <span id="viewTag" class="font-mono text-[10px] tracking-[0.26em] uppercase text-brass-400">COURTYARD // POV</span>
+        <span class="font-mono text-[9px] text-ivory/35">&middot;</span>
+        <span id="sfxTag" class="font-mono text-[9px] tracking-[0.18em] uppercase text-ivory/60">SFX: WATER FOUNTAIN</span>
+      </div>
+      <h1 id="viewTitle" class="font-serif text-4xl sm:text-6xl text-ivory leading-none tracking-tight mb-5 drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
+        Hotel Provincial <span class="italic text-brass-300">Courtyard</span>
+      </h1>
+      <p class="font-serif italic text-xl sm:text-3xl max-w-2xl text-ivory/92 leading-relaxed drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)] min-h-[3.5em]">
+        <span id="typewriterText"></span><span class="type-caret"></span>
+      </p>
+    </section>
+
+    <!-- Bottom Rolodex Scroller -->
+    <footer class="relative z-20 w-full max-w-4xl mx-auto px-3 sm:px-6 safe-bottom pb-4 flex flex-col items-center gap-2.5">
+      <div class="w-full flex items-center justify-center gap-2">
+        <button id="prevSpaceBtn" type="button" aria-label="Previous space"
+          class="ar-glass tap-target rounded-full w-10 h-10 flex items-center justify-center font-mono text-sm text-brass-300 cursor-pointer active:scale-95 transition-transform flex-shrink-0">
+          &larr;
+        </button>
+
+        <div id="spaceRolodex" class="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth px-1 py-1">
+          <!-- Populated dynamically -->
         </div>
-        <div id="spacePills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <button type="button" data-space="0" class="space-btn ar-glass ar-glass-active tap-target rounded-full px-3 font-mono text-[9px] tracking-[0.14em] uppercase whitespace-nowrap cursor-pointer">PROVINCIAL</button>
-          <button type="button" data-space="1" class="space-btn ar-glass tap-target rounded-full px-3 font-mono text-[9px] tracking-[0.14em] uppercase text-ivory/80 whitespace-nowrap cursor-pointer">BK HOUSE</button>
-          <button type="button" data-space="2" class="space-btn ar-glass tap-target rounded-full px-3 font-mono text-[9px] tracking-[0.14em] uppercase text-ivory/80 whitespace-nowrap cursor-pointer">NAPOLEON</button>
-          <button type="button" data-space="3" class="space-btn ar-glass tap-target rounded-full px-3 font-mono text-[9px] tracking-[0.14em] uppercase text-ivory/80 whitespace-nowrap cursor-pointer">STREETCAR</button>
-        </div>
+
+        <button id="nextSpaceBtn" type="button" aria-label="Next space"
+          class="ar-glass tap-target rounded-full w-10 h-10 flex items-center justify-center font-mono text-sm text-brass-300 cursor-pointer active:scale-95 transition-transform flex-shrink-0">
+          &rarr;
+        </button>
       </div>
 
-      <div id="activeCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
-
-      <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar safe-bottom pt-1">
-        <button type="button" data-mode="SPACES"
-          class="mode-btn ar-glass ar-glass-active tap-target rounded-full px-3 font-mono text-[9.5px] tracking-[0.14em] uppercase whitespace-nowrap cursor-pointer flex-shrink-0">
-          SPACES &middot; 4
-        </button>
-        <button type="button" data-mode="AUDIO"
-          class="mode-btn ar-glass tap-target rounded-full px-3 font-mono text-[9.5px] tracking-[0.14em] uppercase text-ivory/85 whitespace-nowrap cursor-pointer flex-shrink-0">
-          AUDIO &middot; 14
-        </button>
-        <button type="button" data-mode="VIDEO"
-          class="mode-btn ar-glass tap-target rounded-full px-3 font-mono text-[9.5px] tracking-[0.14em] uppercase text-ivory/85 whitespace-nowrap cursor-pointer flex-shrink-0">
-          VIDEO &middot; 8
-        </button>
-        <button type="button" data-mode="WRITING"
-          class="mode-btn ar-glass tap-target rounded-full px-3 font-mono text-[9.5px] tracking-[0.14em] uppercase text-ivory/85 whitespace-nowrap cursor-pointer flex-shrink-0">
-          WRITING &middot; 20
-        </button>
-        <button type="button" data-mode="WEB"
-          class="mode-btn ar-glass tap-target rounded-full px-3 font-mono text-[9.5px] tracking-[0.14em] uppercase text-ivory/85 whitespace-nowrap cursor-pointer flex-shrink-0">
-          WEB &amp; IMG &middot; 13
-        </button>
-      </nav>
-
-      <div class="flex items-center justify-center sm:justify-end gap-2 pt-0.5 opacity-60 hover:opacity-100 transition-opacity">
+      <div class="flex items-center justify-center gap-2 opacity-60">
         <svg class="w-3.5 h-3.5 text-brass-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
           <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
@@ -273,29 +207,29 @@
         </svg>
         <span class="font-mono text-[8.5px] tracking-[0.26em] uppercase text-ivory/70">New Orleans Writing Marathon</span>
       </div>
-    </div>
+    </footer>
   </main>
 
   <!-- ========================================================= -->
-  <!-- SLIDE-OVER / FULL-SCREEN ASSET VAULT                      -->
+  <!-- ARCHIVE DRAWER (ALL CONTENT LINKS LIVE HERE)              -->
   <!-- ========================================================= -->
-  <div id="vaultOverlay" class="fixed inset-0 z-[60] hidden">
-    <div id="vaultBackdrop" class="absolute inset-0 bg-espresso-950/85 backdrop-blur-md"></div>
+  <div id="archiveOverlay" class="fixed inset-0 z-[60] hidden">
+    <div id="archiveBackdrop" class="absolute inset-0 bg-espresso-950/85 backdrop-blur-md"></div>
 
     <aside class="relative ml-auto w-full max-w-4xl h-[100dvh] bg-espresso-900 border-l border-brass-500/25 flex flex-col">
       <div class="safe-top px-4 sm:px-6 pb-4 border-b border-brass-500/20 flex items-center justify-between gap-3">
         <div>
-          <div class="font-mono text-[10px] tracking-[0.22em] uppercase text-brass-400">MASTER ARCHIVE</div>
-          <h2 class="font-serif text-3xl text-ivory leading-none">Asset Vault</h2>
+          <div class="font-mono text-[10px] tracking-[0.22em] uppercase text-brass-400">MASTER COLLECTION</div>
+          <h2 class="font-serif text-3xl text-ivory leading-none">Archive</h2>
         </div>
-        <button id="closeVaultBtn" type="button" aria-label="Close asset vault"
+        <button id="closeArchiveBtn" type="button" aria-label="Close archive"
           class="ar-glass tap-target rounded-full px-4 font-mono text-xs tracking-[0.18em] uppercase text-brass-300 cursor-pointer active:scale-95 transition-transform">
           CLOSE &times;
         </button>
       </div>
 
       <div class="px-4 sm:px-6 py-3 border-b border-brass-500/15 space-y-2.5 bg-espresso-950/60">
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="vaultFilters">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="archiveFilters">
           <button type="button" data-filter="ALL" class="filter-btn tap-target rounded-full px-4 font-mono text-[11px] tracking-[0.14em] uppercase bg-brass-500 text-espresso-950 font-semibold whitespace-nowrap cursor-pointer">ALL</button>
           <button type="button" data-filter="AUDIO" class="filter-btn tap-target rounded-full px-4 font-mono text-[11px] tracking-[0.14em] uppercase border border-brass-500/30 text-ivory/80 whitespace-nowrap cursor-pointer">AUDIO</button>
           <button type="button" data-filter="VIDEO" class="filter-btn tap-target rounded-full px-4 font-mono text-[11px] tracking-[0.14em] uppercase border border-brass-500/30 text-ivory/80 whitespace-nowrap cursor-pointer">VIDEO</button>
@@ -304,18 +238,40 @@
         </div>
 
         <div class="flex items-center gap-3">
-          <input id="vaultSearch" type="search" placeholder="Search ID, title, format..."
+          <input id="archiveSearch" type="search" placeholder="Search ID, title, format..."
             class="flex-1 tap-target rounded-full bg-espresso-900 border border-brass-500/30 px-4 font-mono text-xs text-ivory placeholder:text-ivory/40 focus:outline-none focus:border-brass-400" />
-          <span id="vaultCount" class="font-mono text-[11px] tracking-[0.14em] text-brass-400 whitespace-nowrap"></span>
+          <span id="archiveCount" class="font-mono text-[11px] tracking-[0.14em] text-brass-400 whitespace-nowrap"></span>
         </div>
       </div>
 
-      <div id="vaultList" class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 safe-bottom content-start"></div>
+      <div id="archiveList" class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 safe-bottom content-start"></div>
     </aside>
   </div>
 
   <!-- ========================================================= -->
-  <!-- IN-SITE FRAMED VIEWER MODAL (NEVER LEAVE THE SITE)        -->
+  <!-- NEW ORLEANS WRITERS LEGACY OVERLAY (13 AUTHORS)           -->
+  <!-- ========================================================= -->
+  <div id="legacyOverlay" class="fixed inset-0 z-[65] hidden">
+    <div id="legacyBackdrop" class="absolute inset-0 bg-espresso-950/90 backdrop-blur-lg"></div>
+
+    <aside class="relative mx-auto w-full max-w-6xl h-[100dvh] bg-espresso-900/95 border-x border-brass-500/20 flex flex-col">
+      <div class="safe-top px-4 sm:px-8 pb-4 border-b border-brass-500/20 flex items-center justify-between gap-3">
+        <div>
+          <div class="font-mono text-[10px] tracking-[0.26em] uppercase text-brass-400">LITERARY LINEAGE // 1848–PRESENT</div>
+          <h2 class="font-serif text-3xl sm:text-4xl text-ivory leading-none">New Orleans <span class="italic text-brass-300">Writers Legacy</span></h2>
+        </div>
+        <button id="closeLegacyBtn" type="button" aria-label="Close writers legacy"
+          class="ar-glass tap-target rounded-full px-4 font-mono text-xs tracking-[0.18em] uppercase text-brass-300 cursor-pointer active:scale-95 transition-transform">
+          CLOSE &times;
+        </button>
+      </div>
+
+      <div id="legacyGrid" class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 grid grid-cols-1 md:grid-cols-2 gap-4 safe-bottom content-start"></div>
+    </aside>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- IN-SITE FRAMED VIEWER MODAL                               -->
   <!-- ========================================================= -->
   <div id="viewerOverlay" class="fixed inset-0 z-[70] hidden flex-col bg-espresso-950/92 backdrop-blur-lg p-3 sm:p-6">
     <div class="flex items-center justify-between gap-3 px-4 py-3 bg-espresso-900 border border-brass-500/30 border-b-0 rounded-t-xl">
@@ -339,8 +295,61 @@
   </div>
 
   <script>
+    // =========================================================
+    // 5 IMMERSIVE SPACES (LOCAL DIRECTORY IMAGES)
+    // =========================================================
+    const SPACES = [
+      {
+        label: "PROVINCIAL",
+        tag: "COURTYARD // POV",
+        sfxLabel: "SFX: WATER FOUNTAIN",
+        sfxType: "fountain",
+        title: `Hotel Provincial <span class="italic text-brass-300">Courtyard</span>`,
+        img: "Provincial.jpg",
+        sentence: "We meet under the brick arches and string lights, where the fountain keeps time while notebooks open for the first pages of the day."
+      },
+      {
+        label: "BK HOUSE",
+        tag: "PARLOR // READ-AROUND",
+        sfxLabel: "SFX: PARLOR ROOM TONE",
+        sfxType: "parlor",
+        title: `Beauregard-Keyes <span class="italic text-brass-300">House</span>`,
+        img: "Bkhouse.jpg",
+        sentence: "When you sit in a circle of strangers and read what you just wrote, the room shifts, and everyone is simply a writer in good company."
+      },
+      {
+        label: "NAPOLEON",
+        tag: "CHARTRES // AFTERNOON",
+        sfxLabel: "SFX: BAR CHATTER",
+        sfxType: "bar",
+        title: `Napoleon <span class="italic text-brass-300">House</span>`,
+        img: "napoleon.jpg",
+        sentence: "An afternoon in New Orleans is never just an hour—it is a little piece of eternity dropped into your hand, waiting for ink."
+      },
+      {
+        label: "MOLLY'S",
+        tag: "DECATUR // FELLOWSHIP",
+        sfxLabel: "SFX: PUB CONVERSATION",
+        sfxType: "bar",
+        title: `Molly's at <span class="italic text-brass-300">the Market</span>`,
+        img: "Molly.jpg",
+        sentence: "Silhouettes in the window along Decatur Street, sharing rough drafts aloud while the evening crowd hums beneath the brass lamps."
+      },
+      {
+        label: "STREETCAR",
+        tag: "IN MOTION // INTERIOR POV",
+        sfxLabel: "SFX: STREETCAR RAILS",
+        sfxType: "streetcar",
+        title: `Canal &amp; St. Charles <span class="italic text-brass-300">Streetcar</span>`,
+        img: "Streetcar.jpg",
+        sentence: "Sunlight slats across the wooden bench, steel rails hum beneath the floor, and the whole avenue becomes a moving desk."
+      }
+    ];
+
+    // =========================================================
+    // COMPLETE 54-ASSET ARCHIVE
+    // =========================================================
     const ASSETS = [
-      // Audio (14)
       { id: "AUD-01", cat: "AUDIO", sub: "Spotify Episode", title: "NWP Radio: Writing in Good Company (2015)", url: "https://open.spotify.com/episode/2ccSyQJst7Y2u1wzmWnrYW", embedUrl: "https://open.spotify.com/embed/episode/2ccSyQJst7Y2u1wzmWnrYW" },
       { id: "AUD-02", cat: "AUDIO", sub: "Broadcast Portal", title: "KSLU 90.9 FM Station Portal", url: "https://google.com" },
       { id: "AUD-03", cat: "AUDIO", sub: "Syndication Catalog", title: "PRX Exchange KSLU Catalog", url: "https://prx.org" },
@@ -355,8 +364,6 @@
       { id: "AUD-12", cat: "AUDIO", sub: "PRX Episode · 2011", title: "NOWM Marathon Audio — 2011", url: "https://exchange.prx.org/pieces/585752?m=false" },
       { id: "AUD-13", cat: "AUDIO", sub: "PRX Episode · 2007", title: "NOWM Marathon Audio — 2007", url: "https://exchange.prx.org/pieces/585749?m=false" },
       { id: "AUD-14", cat: "AUDIO", sub: "PRX Episode · 2006", title: "NOWM Marathon Audio — 2006", url: "https://exchange.prx.org/pieces/585743?m=false" },
-
-      // Video (8)
       { id: "VID-01", cat: "VIDEO", sub: "Talking Head Clip", title: "Richard Louth Kickoff · BK House", url: "https://www.instagram.com/neworleanswritingmarathon/?ig_mid=1069B6CA-1E13-4160-BC84-03514EBE3171&utm_source=igweb" },
       { id: "VID-02", cat: "VIDEO", sub: "Courtyard POV", title: "Hotel Provincial Walkthrough", url: "https://youtube.com" },
       { id: "VID-03", cat: "VIDEO", sub: "Parlor POV Reel", title: "BK House Parlor & Garden", url: "https://instagram.com" },
@@ -365,8 +372,6 @@
       { id: "VID-06", cat: "VIDEO", sub: "Participant POV", title: "Holly J. Mayes Reading 2025", url: "https://facebook.com" },
       { id: "VID-07", cat: "VIDEO", sub: "Facebook Reels Hub", title: "NOWM Official Facebook Videos", url: "https://www.facebook.com/@writingmarathon/?hr=1&wtsid=rdr_0sIbzWtPjqsvZ1afh&refsrc=deprecated&_rdr" },
       { id: "VID-08", cat: "VIDEO", sub: "Instagram Reels Hub", title: "NOWM Official Instagram Reels", url: "https://www.instagram.com/neworleanswritingmarathon/?ig_mid=1069B6CA-1E13-4160-BC84-03514EBE3171&utm_source=igweb" },
-
-      // Images (9)
       { id: "IMG-01", cat: "WEB", sub: "Venue Photography", title: "Hotel Provincial Retreats Page", url: "https://writingmarathon.com" },
       { id: "IMG-02", cat: "WEB", sub: "Photo Albums", title: "NOWM Facebook Albums & Flyers", url: "https://www.facebook.com/@writingmarathon/?hr=1&wtsid=rdr_0sIbzWtPjqsvZ1afh&refsrc=deprecated&_rdr" },
       { id: "IMG-03", cat: "WEB", sub: "Media Stream", title: "NOWM X/Twitter Media Tab", url: "https://x.com" },
@@ -376,8 +381,6 @@
       { id: "IMG-07", cat: "WEB", sub: "Event Photo Archive", title: "Where Y'at — NOWM Photo Set", url: "https://www.whereyat.com/new-orleans-writing-marathon" },
       { id: "IMG-08", cat: "WEB", sub: "Facebook Stills", title: "NOWM Tagged Location Photos", url: "https://www.facebook.com/@writingmarathon/?hr=1&wtsid=rdr_0sIbzWtPjqsvZ1afh&refsrc=deprecated&_rdr" },
       { id: "IMG-09", cat: "WEB", sub: "Instagram Grid", title: "NOWM Official Photo Grid", url: "https://www.instagram.com/neworleanswritingmarathon/?ig_mid=1069B6CA-1E13-4160-BC84-03514EBE3171&utm_source=igweb" },
-
-      // Writing, Testimonials & PDFs (20)
       { id: "WRT-01", cat: "WRITING", sub: "Rules & Prompts PDF", title: "Official Marathon Handout", url: "https://pcdn.co" },
       { id: "WRT-02", cat: "WRITING", sub: "Essay & Samples", title: "NOWM as Model (Richard Louth)", url: "https://nwp.org" },
       { id: "WRT-03", cat: "WRITING", sub: "Essay & Excerpts", title: "NOWM & Writing World (Assay)", url: "https://www.assayjournal.com/richard-louth-the-new-orleans-writing-marathon-and-the-writing-world-12.html" },
@@ -398,153 +401,144 @@
       { id: "PDF-02", cat: "WRITING", sub: "PDF Anthology", title: "SLWP Writes! 2014", url: "https://southeastern.edu" },
       { id: "PDF-03", cat: "WRITING", sub: "PDF Anthology", title: "SLWP Writes! 2015", url: "https://southeastern.edu" },
       { id: "PDF-04", cat: "WRITING", sub: "PDF Newsletter", title: "SLWP 2009 Newsletter", url: "http://southeastern.edu" },
-
-      // Web Copy (4)
       { id: "WEB-01", cat: "WEB", sub: "Program Hub", title: "NOWM Events & Workshops", url: "https://writingmarathon.com" },
       { id: "WEB-02", cat: "WEB", sub: "Academic Hub", title: "SLWP Marathons Portal", url: "https://southeastern.edu" },
       { id: "WEB-03", cat: "WEB", sub: "Partner Listing", title: "Tennessee Williams Retreat", url: "https://tennesseewilliams.net" },
       { id: "WEB-04", cat: "WEB", sub: "Virtual Map & Dates", title: "NOWM Homepage & Map", url: "https://writingmarathon.com" }
     ];
 
-    const SPACES = [
+    // =========================================================
+    // 13 NEW ORLEANS WRITERS LEGACY PROFILES
+    // =========================================================
+    const WRITERS = [
       {
-        tag: "COURTYARD // POV",
-        sfxLabel: "SFX: WATER FOUNTAIN",
-        sfxType: "fountain",
-        title: `Hotel Provincial <span class="italic text-brass-300">Courtyard</span>`,
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/New_Orleans_-_French_Quarter_%22Hotel_Provincial_Courtyard%22_2019.jpg?width=1600",
-        excerpt: "We meet under the brick arches and string lights, where the fountain keeps time while notebooks open for the first pages of the day.",
-        ids: ["VID-02", "IMG-01", "WRT-03", "AUD-01"]
+        name: "William Faulkner",
+        years: "1897–1962",
+        role: "Novel & Short Fiction",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/William_Faulkner_1954.jpg?width=400",
+        bio: "A giant of Southern Gothic modernism, Faulkner wrote his early novels Mosquitoes and Soldier's Pay in New Orleans while soaking in the French Quarter's bohemian energy. His labyrinthine, stream-of-consciousness prose and shifting viewpoints turned memory, grief, and regional myth into unforgettable architecture. Drawing on the South's fractured history as his lifelong muse, his voice remains densely lyrical, haunted, and uncompromising."
       },
       {
-        tag: "PARLOR // READ-AROUND",
-        sfxLabel: "SFX: PARLOR ROOM TONE",
-        sfxType: "parlor",
-        title: `BK House <span class="italic text-brass-300">Parlor</span>`,
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/BK_Gardens,_French_Quarter,_New_Orleans.jpg?width=1600",
-        excerpt: "When you sit in a circle of strangers and read what you just wrote, the room shifts. Everyone is simply a writer in good company.",
-        ids: ["VID-01", "VID-03", "AUD-06", "WRT-11"]
+        name: "Tennessee Williams",
+        years: "1911–1983",
+        role: "Playwright & Poet",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Tennessee_Williams_NYWTS.jpg?width=400",
+        bio: "Calling New Orleans his spiritual home, Williams wrote A Streetcar Named Desire in the French Quarter, fusing poetic realism with operatic emotional intensity. His plays, including The Glass Menagerie and Cat on a Hot Tin Roof, spotlight fragile dreamers colliding with desire, illusion, and brutal social convention. Humid nights, brassy streetcars, and human longing served as his endless muse in a voice both tender and incandescent."
       },
       {
-        tag: "DECATUR // STILLS",
-        sfxLabel: "SFX: BAR CHATTER",
-        sfxType: "bar",
-        title: `Napoleon <span class="italic text-brass-300">House</span>`,
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Napoleon_House_New_Orleans_October_2014.jpg?width=1600",
-        excerpt: "An afternoon in New Orleans is never just an hour—it is a little piece of eternity dropped into your hand, waiting for ink.",
-        ids: ["IMG-04", "IMG-07", "WRT-13", "AUD-09"]
+        name: "Kate Chopin",
+        years: "1850–1904",
+        role: "Novelist & Short Story Writer",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Kate_Chopin_1894.jpg?width=400",
+        bio: "A bold pioneer of American feminist realism, Chopin immortalized Creole society and Gulf Coast solitude in The Awakening and collections like Bayou Folk. Her spare, sensuous prose broke Victorian taboos by exploring female autonomy, desire, and inner awakening with luminous restraint. Guided by the rhythms of Louisiana bayous and parlor society alike, her voice stayed quiet, fearless, and decades ahead of its time."
       },
       {
-        tag: "IN MOTION // INTERIOR POV",
-        sfxLabel: "SFX: STREETCAR RAILS",
-        sfxType: "streetcar",
-        title: `Canal &amp; St. Charles <span class="italic text-brass-300">Streetcar</span>`,
-        img: "https://images.unsplash.com/photo-1571893544028-06b07af6dade?auto=format&fit=crop&w=1800&q=85",
-        excerpt: "Sunlight slats across the wooden bench, steel rails hum beneath the floor, and the whole avenue becomes a moving desk.",
-        ids: ["WRT-14", "WRT-15", "WRT-16", "PDF-01"]
+        name: "Charles Bukowski",
+        years: "1920–1994",
+        role: "Poet & Novelist",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Charles_Bukowski_in_1988.jpg?width=400",
+        bio: "Though famed for Los Angeles, Bukowski spent a formative, penniless stretch in 1940s New Orleans that hardened his unsentimental, barroom worldview. Across Post Office, Ham on Rye, and thousands of stripped-down poems, he championed blunt conversational diction devoid of academic polish. His muse was the working-class margin—loneliness, cheap liquor, stubborn survival, and raw humor found on backstreet corners."
+      },
+      {
+        name: "Walt Whitman",
+        years: "1819–1892",
+        role: "Poet & Journalist",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Walt_Whitman_-_Brady-Handy.jpg?width=400",
+        bio: "In 1848 Whitman spent three transformative months writing for the New Orleans Crescent, absorbing the port city's dazzling mix of cultures, tongues, and stark social contradictions. That vivid sensory awakening helped propel his breakthrough into the sweeping free verse of Leaves of Grass. His expansive, democratic voice celebrated the body, the open road, and the electric hum of ordinary American life."
+      },
+      {
+        name: "John Kennedy Toole",
+        years: "1937–1969",
+        role: "Satirist & Novelist",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/John_Kennedy_Toole.jpg?width=400",
+        bio: "A New Orleans native, Toole crafted A Confederacy of Dunces, a Pulitzer Prize-winning comic masterpiece published eleven years after his death. His style blends baroque mockery with dead-accurate local dialects, turning Bourbon Street eccentricities into grand theatrical farce. Through the unforgettable Ignatius J. Reilly, his voice skewers pretension, bureaucracy, and modern conformity with affection for the city's misfits."
+      },
+      {
+        name: "Anne Rice",
+        years: "1941–2021",
+        role: "Gothic Fiction & Speculative",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Anne_Rice_2006.jpg?width=400",
+        bio: "Born in New Orleans, Rice reinvented modern vampire mythology with Interview with the Vampire, turning Garden District mansions and moss-draped cemeteries into global icons. Her lush, opulent prose fuses sensory excess with philosophical meditation on grief, faith, immortality, and queer longing. The city's decay, candlelight, and Catholic pageantry were her defining muse across more than thirty novels."
+      },
+      {
+        name: "Sherwood Anderson",
+        years: "1876–1941",
+        role: "Short Story & Novelist",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Sherwood_Anderson_1922.jpg?width=400",
+        bio: "Living beside Jackson Square in the 1920s, Anderson became the generous mentor who encouraged a young William Faulkner and helped anchor the Quarter's literary salon. Best known for Winesburg, Ohio and Dark Laughter, his deceptively simple, rhythmic prose elevates quiet, unspoken longings into moments of quiet epiphany. His compassionate voice favored ordinary Midwestern and Southern souls over heroic plot mechanics."
+      },
+      {
+        name: "Truman Capote",
+        years: "1924–1984",
+        role: "Novelist & Nonfiction",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Truman_Capote_1959.jpg?width=400",
+        bio: "Born in New Orleans, Capote brought Southern Gothic elegance to glittering mid-century journalism, culminating in Breakfast at Tiffany's and the landmark true-crime narrative In Cold Blood. His style glimmers with precision—waspish social observation paired with crystalline, poetic melancholy. Drawn to outsiders, glamour, and hidden darkness beneath polished surfaces, his voice shifted effortlessly from fairy-tale lyricism to icy reportage."
+      },
+      {
+        name: "Eudora Welty",
+        years: "1909–2001",
+        role: "Short Story & Photographer",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Eudora_Welty_1970s.jpg?width=400",
+        bio: "Though rooted in Jackson, Mississippi, Welty frequently wrote of New Orleans—most famously in the lush short story No Place for You, My Love—with a photographer's eye for light and gesture. Her work, including A Curtain of Green and The Optimist's Daughter, pairs wicked comedic timing with profound empathy for family secrets and place. Her voice listens closely to how people talk around what matters most."
+      },
+      {
+        name: "Andrei Codrescu",
+        years: "b. 1946",
+        role: "Poet, Essayist & Novelist",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Andrei_Codrescu_2007.jpg?width=400",
+        bio: "A Romanian-born surrealist who long called New Orleans home, Codrescu celebrated the city's carnival spirit in essays, NPR commentaries, and novels like The Blood Countess and Messiah. His playful, aphoristic style blends Dadaist wit with sharp cultural critique and immigrant wonder. Exuberantly skeptical of rigid order, his voice treats New Orleans as a living laboratory of poetry, paradox, and improvisation."
+      },
+      {
+        name: "Tom Dent",
+        years: "1932–1998",
+        role: "Poet, Playwright & Historian",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Tom_Dent_1990s.jpg?width=400",
+        bio: "A foundational pillar of the Black Arts Movement in New Orleans, Dent co-founded the Free Southern Theater and the BLKARTSOUTH workshop to put community storytelling front and center. Across poetry collections like Magnolia Street and oral-history works such as Southern Journey, his crisp, jazz-inflected voice honors collective memory and everyday resilience. His muse was the living rhythm of Black New Orleans and the struggle for cultural self-definition."
+      },
+      {
+        name: "Mark Twain",
+        years: "1835–1910",
+        role: "Humorist, Essayist & Novelist",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Mark_Twain_by_AF_Bradley.jpg?width=400",
+        bio: "Working as a Mississippi riverboat pilot out of New Orleans gave Samuel Clemens both his pen name and the vernacular pulse of American literature. In Life on the Mississippi and Adventures of Huckleberry Finn, he fused deadpan frontier humor with incisive satire of greed, hypocrisy, and racial injustice. The ever-shifting river itself served as his master muse, teaching him to write with unmistakable spoken authenticity."
       }
     ];
 
-    document.getElementById("vaultBadgeCount").textContent = ASSETS.length;
+    document.getElementById("archiveBadgeCount").textContent = ASSETS.length;
 
-    let currentMode = "SPACES";
     let currentSpace = 0;
     let isAudioOn = true;
-    let isVoiceOn = true;
-    let hasEntered = false;
-    let hasSpokenOnce = false;
-    let hudTimer = null;
-    let isVaultOpen = false;
+    let typeTimer = null;
+    let isArchiveOpen = false;
+    let isLegacyOpen = false;
     let isViewerOpen = false;
 
     const findAsset = (id) => ASSETS.find(a => a.id === id);
 
     // =========================================================
-    // ONE-TIME SPLASH DISMISSAL (NEVER RE-SHOWS)
+    // 10-SECOND TYPEWRITER EFFECT
     // =========================================================
-    function enterExperience() {
-      if (hasEntered) return;
-      hasEntered = true;
-      document.body.classList.add("has-entered");
-      const intro = document.getElementById("introOverlay");
-      setTimeout(() => { if (intro) intro.style.display = "none"; }, 900);
-      if (isVoiceOn && !hasSpokenOnce) {
-        hasSpokenOnce = true;
-        speakSpaceExcerpt();
-      }
+    function typeSentence(text, durationMs = 10000) {
+      const el = document.getElementById("typewriterText");
+      if (!el) return;
+      if (typeTimer) clearInterval(typeTimer);
+      el.textContent = "";
+      if (!text.length) return;
+
+      const interval = Math.max(25, Math.floor(durationMs / text.length));
+      let i = 0;
+      typeTimer = setInterval(() => {
+        el.textContent += text.charAt(i);
+        i++;
+        if (i >= text.length) {
+          clearInterval(typeTimer);
+          typeTimer = null;
+        }
+      }, interval);
     }
-
-    // =========================================================
-    // HUMAN-LIKE VOICE SELECTION (WEB SPEECH API)
-    // =========================================================
-    let preferredVoice = null;
-
-    function pickBestVoice() {
-      if (!("speechSynthesis" in window)) return;
-      const voices = window.speechSynthesis.getVoices();
-      if (!voices.length) return;
-
-      const rank = [
-        v => /natural|neural|online/i.test(v.name) && /en-US|en-GB/i.test(v.lang),
-        v => /ava|allison|samantha|serena|aria|jenny|daniel|oliver/i.test(v.name) && /enhanced|premium/i.test(v.name),
-        v => /google us english|google uk english female|samantha|ava|karen|moira|tessa/i.test(v.name),
-        v => /en-US/i.test(v.lang),
-        v => /^en/i.test(v.lang)
-      ];
-
-      for (const test of rank) {
-        const match = voices.find(test);
-        if (match) { preferredVoice = match; return; }
-      }
-      preferredVoice = voices[0];
-    }
-
-    if ("speechSynthesis" in window) {
-      pickBestVoice();
-      window.speechSynthesis.onvoiceschanged = pickBestVoice;
-    }
-
-    function speakSpaceExcerpt() {
-      if (!("speechSynthesis" in window) || !isVoiceOn) return;
-      window.speechSynthesis.cancel();
-      if (!preferredVoice) pickBestVoice();
-      const text = SPACES[currentSpace]?.excerpt || "";
-      const utter = new SpeechSynthesisUtterance(text);
-      if (preferredVoice) utter.voice = preferredVoice;
-      utter.rate = 0.88;
-      utter.pitch = 0.96;
-      utter.volume = 0.92;
-      window.speechSynthesis.speak(utter);
-    }
-
-    function updateVoiceUI() {
-      const btn = document.getElementById("voiceToggleBtn");
-      const dot = document.getElementById("voiceDot");
-      const label = document.getElementById("voiceLabel");
-      if (isVoiceOn) {
-        btn.classList.add("ar-glass-active");
-        dot.className = "w-1.5 h-1.5 rounded-full bg-brass-400 shadow-[0_0_8px_#e6c687]";
-        label.textContent = "VOICE ON";
-      } else {
-        btn.classList.remove("ar-glass-active");
-        dot.className = "w-1.5 h-1.5 rounded-full bg-ivory/40";
-        label.textContent = "VOICE OFF";
-      }
-    }
-
-    document.getElementById("voiceToggleBtn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      isVoiceOn = !isVoiceOn;
-      updateVoiceUI();
-      if (isVoiceOn) {
-        speakSpaceExcerpt();
-      } else if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-    });
 
     // =========================================================
-    // SPACE-SPECIFIC AMBIENT SFX (FOUNTAIN / PARLOR / BAR / RAIL)
+    // SPACE-SPECIFIC SPATIAL AUDIO (WEB AUDIO API)
     // =========================================================
     let audioCtx = null;
     let masterGain = null;
@@ -576,130 +570,64 @@
     function startSpaceSfx(type) {
       if (!audioCtx || !masterGain) return;
       stopSpaceSfx();
-
       const noiseBuf = createNoiseBuffer(audioCtx, 3);
 
       if (type === "fountain") {
-        // Trickling water fountain shimmer
         const src = audioCtx.createBufferSource();
-        src.buffer = noiseBuf;
-        src.loop = true;
-
+        src.buffer = noiseBuf; src.loop = true;
         const bp = audioCtx.createBiquadFilter();
-        bp.type = "bandpass";
-        bp.frequency.value = 1150;
-        bp.Q.value = 0.55;
-
+        bp.type = "bandpass"; bp.frequency.value = 1150; bp.Q.value = 0.55;
         const hp = audioCtx.createBiquadFilter();
-        hp.type = "highpass";
-        hp.frequency.value = 420;
-
-        const g = audioCtx.createGain();
-        g.gain.value = 0.22;
-
+        hp.type = "highpass"; hp.frequency.value = 420;
+        const g = audioCtx.createGain(); g.gain.value = 0.22;
         const lfo = audioCtx.createOscillator();
         const lfoG = audioCtx.createGain();
-        lfo.frequency.value = 2.4;
-        lfoG.gain.value = 220;
-        lfo.connect(lfoG);
-        lfoG.connect(bp.frequency);
-
-        src.connect(hp);
-        hp.connect(bp);
-        bp.connect(g);
-        g.connect(masterGain);
-
-        src.start();
-        lfo.start();
+        lfo.frequency.value = 2.4; lfoG.gain.value = 220;
+        lfo.connect(lfoG); lfoG.connect(bp.frequency);
+        src.connect(hp); hp.connect(bp); bp.connect(g); g.connect(masterGain);
+        src.start(); lfo.start();
         activeSfxNodes.push(src, lfo, bp, hp, g, lfoG);
-
       } else if (type === "parlor") {
-        // Quiet historic parlor room tone + subtle air
         const src = audioCtx.createBufferSource();
-        src.buffer = noiseBuf;
-        src.loop = true;
-
+        src.buffer = noiseBuf; src.loop = true;
         const lp = audioCtx.createBiquadFilter();
-        lp.type = "lowpass";
-        lp.frequency.value = 260;
-
-        const g = audioCtx.createGain();
-        g.gain.value = 0.14;
-
+        lp.type = "lowpass"; lp.frequency.value = 260;
+        const g = audioCtx.createGain(); g.gain.value = 0.14;
         const osc = audioCtx.createOscillator();
-        osc.type = "sine";
-        osc.frequency.value = 110;
-        const og = audioCtx.createGain();
-        og.gain.value = 0.04;
-
-        src.connect(lp);
-        lp.connect(g);
-        g.connect(masterGain);
-        osc.connect(og);
-        og.connect(masterGain);
-
-        src.start();
-        osc.start();
+        osc.type = "sine"; osc.frequency.value = 110;
+        const og = audioCtx.createGain(); og.gain.value = 0.04;
+        src.connect(lp); lp.connect(g); g.connect(masterGain);
+        osc.connect(og); og.connect(masterGain);
+        src.start(); osc.start();
         activeSfxNodes.push(src, osc, lp, g, og);
-
       } else if (type === "bar") {
-        // Warm bar/cafe chatter bed (layered modulated murmur formants)
         [340, 620, 980].forEach((freq, idx) => {
           const src = audioCtx.createBufferSource();
-          src.buffer = noiseBuf;
-          src.loop = true;
-
+          src.buffer = noiseBuf; src.loop = true;
           const bp = audioCtx.createBiquadFilter();
-          bp.type = "bandpass";
-          bp.frequency.value = freq;
-          bp.Q.value = 1.6;
-
+          bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = 1.6;
           const lfo = audioCtx.createOscillator();
           const lfoG = audioCtx.createGain();
           lfo.frequency.value = 0.45 + idx * 0.27;
           lfoG.gain.value = freq * 0.22;
-          lfo.connect(lfoG);
-          lfoG.connect(bp.frequency);
-
-          const g = audioCtx.createGain();
-          g.gain.value = 0.16;
-
-          src.connect(bp);
-          bp.connect(g);
-          g.connect(masterGain);
-
-          src.start(0, idx * 0.7);
-          lfo.start();
+          lfo.connect(lfoG); lfoG.connect(bp.frequency);
+          const g = audioCtx.createGain(); g.gain.value = 0.16;
+          src.connect(bp); bp.connect(g); g.connect(masterGain);
+          src.start(0, idx * 0.7); lfo.start();
           activeSfxNodes.push(src, lfo, bp, g, lfoG);
         });
-
       } else if (type === "streetcar") {
-        // Low rolling rail rumble + wooden frame hum
         const src = audioCtx.createBufferSource();
-        src.buffer = noiseBuf;
-        src.loop = true;
-
+        src.buffer = noiseBuf; src.loop = true;
         const lp = audioCtx.createBiquadFilter();
-        lp.type = "lowpass";
-        lp.frequency.value = 145;
-
-        const g = audioCtx.createGain();
-        g.gain.value = 0.32;
-
+        lp.type = "lowpass"; lp.frequency.value = 145;
+        const g = audioCtx.createGain(); g.gain.value = 0.32;
         const osc = audioCtx.createOscillator();
-        osc.type = "triangle";
-        osc.frequency.value = 52;
-        const og = audioCtx.createGain();
-        og.gain.value = 0.08;
-
-        src.connect(lp);
-        lp.connect(g);
-        g.connect(masterGain);
-        osc.connect(og);
-        og.connect(masterGain);
-
-        src.start();
-        osc.start();
+        osc.type = "triangle"; osc.frequency.value = 52;
+        const og = audioCtx.createGain(); og.gain.value = 0.08;
+        src.connect(lp); lp.connect(g); g.connect(masterGain);
+        osc.connect(og); og.connect(masterGain);
+        src.start(); osc.start();
         activeSfxNodes.push(src, osc, lp, g, og);
       }
     }
@@ -711,13 +639,11 @@
         masterGain.gain.value = 0.0001;
         masterGain.connect(audioCtx.destination);
       }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       if (isAudioOn) {
         startSpaceSfx(SPACES[currentSpace]?.sfxType || "fountain");
         masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-        masterGain.gain.exponentialRampToValueAtTime(0.45, audioCtx.currentTime + 0.9);
+        masterGain.gain.exponentialRampToValueAtTime(0.45, audioCtx.currentTime + 0.8);
       }
     }
 
@@ -729,12 +655,10 @@
         btn.classList.add("ar-glass-active");
         dot.className = "w-2 h-2 rounded-full bg-brass-400 shadow-[0_0_8px_#e6c687]";
         label.textContent = "AUDIO";
-        document.querySelectorAll(".audio-card").forEach(c => c.classList.remove("wave-paused"));
       } else {
         btn.classList.remove("ar-glass-active");
         dot.className = "w-2 h-2 rounded-full bg-ivory/40";
         label.textContent = "MUTED";
-        document.querySelectorAll(".audio-card").forEach(c => c.classList.add("wave-paused"));
       }
     }
 
@@ -750,81 +674,61 @@
       updateAudioUI();
     });
 
-    // Cross-fade full-bleed background perspective
-    function updateSpaceVisual(index) {
-      const s = SPACES[index];
-      const backdrop = document.getElementById("spaceBackdrop");
-      const video = document.getElementById("courtyardVideo");
-      if (!backdrop || !s) return;
-
-      const reveal = () => {
-        backdrop.style.opacity = "0.95";
-        if (video) video.style.opacity = "0";
-      };
-
-      if (backdrop.src === s.img) {
-        reveal();
-        return;
-      }
-
-      backdrop.style.opacity = "0";
-      setTimeout(() => {
-        backdrop.onload = reveal;
-        backdrop.onerror = reveal;
-        backdrop.src = s.img;
-        if (backdrop.complete) reveal();
-      }, 120);
-    }
-
-    // In-site framed viewer modal
-    const viewerOverlay = document.getElementById("viewerOverlay");
-    const viewerFrame = document.getElementById("viewerFrame");
-
-    function openInSiteViewer(asset) {
-      isViewerOpen = true;
-      if (hudTimer) clearTimeout(hudTimer);
-      document.getElementById("viewerId").textContent = asset.id;
-      document.getElementById("viewerTitle").textContent = asset.title;
-      document.getElementById("viewerExternal").href = asset.url;
-      viewerFrame.src = asset.embedUrl || asset.url;
-      viewerOverlay.classList.remove("hidden");
-      viewerOverlay.classList.add("flex");
-      document.body.style.overflow = "hidden";
-    }
-
-    function closeInSiteViewer() {
-      isViewerOpen = false;
-      viewerOverlay.classList.add("hidden");
-      viewerOverlay.classList.remove("flex");
-      viewerFrame.src = "about:blank";
-      if (!isVaultOpen) {
-        document.body.style.overflow = "";
-        revealHUD();
-      }
-    }
-
-    document.getElementById("closeViewerBtn").addEventListener("click", closeInSiteViewer);
-
-    // Idle HUD auto-show / auto-hide
-    function revealHUD() {
-      enterExperience();
-      document.body.classList.add("hud-visible");
-      if (hudTimer) clearTimeout(hudTimer);
-      if (!isVaultOpen && !isViewerOpen) {
-        hudTimer = setTimeout(() => {
-          document.body.classList.remove("hud-visible");
-        }, 4000);
-      }
-    }
-
-    ["pointermove", "pointerdown", "touchstart", "keydown", "wheel"].forEach(evt => {
+    ["pointerdown", "touchstart", "keydown"].forEach(evt => {
       window.addEventListener(evt, () => {
-        revealHUD();
         if (isAudioOn && (!audioCtx || audioCtx.state === "suspended")) {
           ensureAudioEngine();
         }
       }, { passive: true });
     });
+
+    // =========================================================
+    // ROLODEX SPACE SWITCHER
+    // =========================================================
+    const rolodex = document.getElementById("spaceRolodex");
+    function renderRolodex() {
+      rolodex.innerHTML = SPACES.map((s, idx) => `
+        <button type="button" data-space="${idx}"
+          class="space-btn ar-glass ${idx === currentSpace ? 'ar-glass-active' : 'text-ivory/80'} tap-target rounded-full px-4 font-mono text-[10px] tracking-[0.16em] uppercase whitespace-nowrap cursor-pointer transition-all flex-shrink-0">
+          ${s.label}
+        </button>
+      `).join("");
+
+      rolodex.querySelectorAll(".space-btn").forEach(btn => {
+        btn.addEventListener("click", () => selectSpace(Number(btn.dataset.space)));
+      });
+
+      const activeBtn = rolodex.querySelector(`[data-space="${currentSpace}"]`);
+      if (activeBtn) activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+
+    function selectSpace(index) {
+      currentSpace = (index + SPACES.length) % SPACES.length;
+      const s = SPACES[currentSpace];
+
+      document.getElementById("viewTag").textContent = s.tag;
+      document.getElementById("sfxTag").textContent = s.sfxLabel;
+      document.getElementById("viewTitle").innerHTML = s.title;
+
+      const backdrop = document.getElementById("spaceBackdrop");
+      backdrop.style.opacity = "0";
+      setTimeout(() => {
+        backdrop.onload = () => { backdrop.style.opacity = "0.95"; };
+        backdrop.onerror = () => { backdrop.style.opacity = "0.15"; };
+        backdrop.src = s.img;
+        if (backdrop.complete) backdrop.style.opacity = "0.95";
+      }, 180);
+
+      typeSentence(s.sentence, 10000);
+      if (isAudioOn && audioCtx && audioCtx.state === "running") {
+        startSpaceSfx(s.sfxType);
+      }
+      renderRolodex();
+    }
+
+    document.getElementById("prevSpaceBtn").addEventListener("click", () => selectSpace(currentSpace - 1));
+    document.getElementById("nextSpaceBtn").addEventListener("click", () => selectSpace(currentSpace + 1));
+    document.getElementById("brandBtn").addEventListener("click", () => selectSpace(0));
 
     // Subtle first-person parallax
     const videoStage = document.getElementById("videoStage");
@@ -835,162 +739,57 @@
       videoStage.style.transform = `translate3d(${nx}%, ${ny}%, 0)`;
     }, { passive: true });
 
-    function cardHTML(a, showWave = false) {
-      return `
-        <button type="button" data-asset-id="${a.id}"
-           class="asset-trigger text-left ar-glass tap-target rounded-lg px-3 py-2 flex flex-col justify-between gap-1 active:scale-[0.98] transition-transform cursor-pointer ${showWave && !isAudioOn ? 'wave-paused' : ''} ${showWave ? 'audio-card' : ''}">
-          <div class="flex items-center justify-between gap-2 w-full">
-            <span class="font-mono text-[9px] tracking-[0.16em] text-brass-400">${a.id}</span>
-            <span class="font-mono text-[9px] text-ivory/50 uppercase">${a.sub}</span>
-          </div>
-          ${showWave ? `
-            <div class="flex items-end gap-1 h-4 my-0.5">
-              ${Array.from({ length: 12 }).map((_, i) =>
-                `<span class="wave-bar" style="animation-delay:${(i * 0.09).toFixed(2)}s"></span>`
-              ).join("")}
-            </div>
-          ` : ''}
-          <div class="flex items-end justify-between gap-2 w-full">
-            <span class="font-serif text-[15px] leading-tight text-ivory line-clamp-1">${a.title}</span>
-            <span class="font-mono text-[10px] text-brass-300 flex-shrink-0">&nearr;</span>
-          </div>
-        </button>
-      `;
+    // =========================================================
+    // ARCHIVE DRAWER & FRAMED VIEWER
+    // =========================================================
+    const archiveOverlay = document.getElementById("archiveOverlay");
+    let archiveFilter = "ALL";
+    let archiveQuery = "";
+
+    document.getElementById("openArchiveBtn").addEventListener("click", () => {
+      isArchiveOpen = true;
+      archiveOverlay.classList.remove("hidden");
+    });
+    const closeArchive = () => { isArchiveOpen = false; archiveOverlay.classList.add("hidden"); };
+    document.getElementById("closeArchiveBtn").addEventListener("click", closeArchive);
+    document.getElementById("archiveBackdrop").addEventListener("click", closeArchive);
+
+    const viewerOverlay = document.getElementById("viewerOverlay");
+    const viewerFrame = document.getElementById("viewerFrame");
+
+    function openInSiteViewer(asset) {
+      isViewerOpen = true;
+      document.getElementById("viewerId").textContent = asset.id;
+      document.getElementById("viewerTitle").textContent = asset.title;
+      document.getElementById("viewerExternal").href = asset.url;
+      viewerFrame.src = asset.embedUrl || asset.url;
+      viewerOverlay.classList.remove("hidden");
+      viewerOverlay.classList.add("flex");
     }
 
-    function bindAssetTriggers(container) {
-      container.querySelectorAll(".asset-trigger").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const asset = findAsset(btn.dataset.assetId);
-          if (asset) openInSiteViewer(asset);
-        });
-      });
-    }
-
-    function renderView() {
-      const viewTag = document.getElementById("viewTag");
-      const sfxTag = document.getElementById("sfxTag");
-      const viewTitle = document.getElementById("viewTitle");
-      const spaceExcerpt = document.getElementById("spaceExcerpt");
-      const spacePills = document.getElementById("spacePills");
-      const activeCards = document.getElementById("activeCards");
-
-      if (currentMode === "SPACES") {
-        const s = SPACES[currentSpace];
-        viewTag.textContent = s.tag;
-        sfxTag.textContent = s.sfxLabel;
-        sfxTag.classList.remove("hidden");
-        viewTitle.innerHTML = s.title;
-        spaceExcerpt.textContent = `“${s.excerpt}”`;
-        spaceExcerpt.classList.remove("hidden");
-        spacePills.classList.remove("hidden");
-        activeCards.innerHTML = s.ids.map(id => cardHTML(findAsset(id))).join("");
-        updateSpaceVisual(currentSpace);
-        if (isAudioOn && audioCtx && audioCtx.state === "running") {
-          startSpaceSfx(s.sfxType);
-        }
-        if (isVoiceOn && hasEntered) speakSpaceExcerpt();
-      } else {
-        spaceExcerpt.classList.add("hidden");
-        spacePills.classList.add("hidden");
-        sfxTag.classList.add("hidden");
-        if (currentMode === "AUDIO") {
-          viewTag.textContent = "SPATIAL AUDIO // 90.9 FM & PRX";
-          viewTitle.innerHTML = `Audio <span class="italic text-brass-300">Archive</span>`;
-          activeCards.innerHTML = ASSETS.filter(a => a.cat === "AUDIO").slice(0, 8).map(a => cardHTML(a, true)).join("");
-        } else if (currentMode === "VIDEO") {
-          viewTag.textContent = "FIRST-PERSON // REELS";
-          viewTitle.innerHTML = `Video <span class="italic text-brass-300">POVs</span>`;
-          activeCards.innerHTML = ASSETS.filter(a => a.cat === "VIDEO").map(a => cardHTML(a)).join("");
-        } else if (currentMode === "WRITING") {
-          viewTag.textContent = "EXCERPTS, TESTIMONIALS & PDFs";
-          viewTitle.innerHTML = `Writings <span class="italic text-brass-300">&amp; PDFs</span>`;
-          activeCards.innerHTML = ASSETS.filter(a => a.cat === "WRITING").slice(0, 8).map(a => cardHTML(a)).join("");
-        } else {
-          viewTag.textContent = "HUBS & VENUE STILLS";
-          viewTitle.innerHTML = `Web <span class="italic text-brass-300">&amp; Imagery</span>`;
-          activeCards.innerHTML = ASSETS.filter(a => a.cat === "WEB").slice(0, 8).map(a => cardHTML(a)).join("");
-        }
-      }
-      bindAssetTriggers(activeCards);
-    }
-
-    document.querySelectorAll(".mode-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".mode-btn").forEach(b => {
-          b.classList.remove("ar-glass-active");
-          b.classList.add("text-ivory/85");
-        });
-        btn.classList.add("ar-glass-active");
-        btn.classList.remove("text-ivory/85");
-        currentMode = btn.dataset.mode;
-        renderView();
-      });
+    document.getElementById("closeViewerBtn").addEventListener("click", () => {
+      isViewerOpen = false;
+      viewerOverlay.classList.add("hidden");
+      viewerOverlay.classList.remove("flex");
+      viewerFrame.src = "about:blank";
     });
 
-    document.querySelectorAll(".space-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".space-btn").forEach(b => {
-          b.classList.remove("ar-glass-active");
-          b.classList.add("text-ivory/80");
-        });
-        btn.classList.add("ar-glass-active");
-        btn.classList.remove("text-ivory/80");
-        currentSpace = Number(btn.dataset.space);
-        renderView();
-      });
-    });
-
-    document.getElementById("brandBtn").addEventListener("click", () => {
-      currentMode = "SPACES";
-      currentSpace = 0;
-      document.querySelector('.mode-btn[data-mode="SPACES"]').click();
-    });
-
-    const vaultOverlay = document.getElementById("vaultOverlay");
-    let vaultFilter = "ALL";
-    let vaultQuery = "";
-
-    function openVault() {
-      isVaultOpen = true;
-      if (hudTimer) clearTimeout(hudTimer);
-      vaultOverlay.classList.remove("hidden");
-      document.body.style.overflow = "hidden";
-    }
-    function closeVault() {
-      isVaultOpen = false;
-      vaultOverlay.classList.add("hidden");
-      if (!isViewerOpen) document.body.style.overflow = "";
-      revealHUD();
-    }
-
-    document.getElementById("openVaultBtn").addEventListener("click", openVault);
-    document.getElementById("closeVaultBtn").addEventListener("click", closeVault);
-    document.getElementById("vaultBackdrop").addEventListener("click", closeVault);
-
-    function renderVault() {
-      const q = vaultQuery.trim().toLowerCase();
+    function renderArchive() {
+      const q = archiveQuery.trim().toLowerCase();
       const filtered = ASSETS.filter(a => {
-        const matchCat = vaultFilter === "ALL" || a.cat === vaultFilter;
-        const matchQ = !q ||
-          a.id.toLowerCase().includes(q) ||
-          a.title.toLowerCase().includes(q) ||
-          a.sub.toLowerCase().includes(q);
+        const matchCat = archiveFilter === "ALL" || a.cat === archiveFilter;
+        const matchQ = !q || a.id.toLowerCase().includes(q) || a.title.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q);
         return matchCat && matchQ;
       });
-
-      document.getElementById("vaultCount").textContent = `${filtered.length} / ${ASSETS.length}`;
-      const list = document.getElementById("vaultList");
-
+      document.getElementById("archiveCount").textContent = `${filtered.length} / ${ASSETS.length}`;
+      const list = document.getElementById("archiveList");
       if (!filtered.length) {
         list.innerHTML = `<div class="col-span-full py-12 text-center font-mono text-xs text-ivory/45">NO MATCHES</div>`;
         return;
       }
-
       list.innerHTML = filtered.map(a => `
         <button type="button" data-asset-id="${a.id}"
-           class="asset-trigger text-left ar-glass tap-target rounded-xl p-3.5 flex flex-col justify-between gap-1.5 active:scale-[0.98] transition-transform hover:border-brass-400/60 cursor-pointer">
+          class="asset-trigger text-left ar-glass tap-target rounded-xl p-3.5 flex flex-col justify-between gap-1.5 active:scale-[0.98] transition-transform hover:border-brass-400/60 cursor-pointer">
           <div class="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.16em] w-full">
             <span class="text-brass-400 font-semibold">${a.id}</span>
             <span class="text-ivory/50 uppercase">${a.sub}</span>
@@ -1001,7 +800,12 @@
           </div>
         </button>
       `).join("");
-      bindAssetTriggers(list);
+      list.querySelectorAll(".asset-trigger").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const asset = findAsset(btn.dataset.assetId);
+          if (asset) openInSiteViewer(asset);
+        });
+      });
     }
 
     document.querySelectorAll(".filter-btn").forEach(btn => {
@@ -1010,23 +814,60 @@
           b.className = "filter-btn tap-target rounded-full px-4 font-mono text-[11px] tracking-[0.14em] uppercase border border-brass-500/30 text-ivory/80 whitespace-nowrap cursor-pointer";
         });
         btn.className = "filter-btn tap-target rounded-full px-4 font-mono text-[11px] tracking-[0.14em] uppercase bg-brass-500 text-espresso-950 font-semibold whitespace-nowrap cursor-pointer";
-        vaultFilter = btn.dataset.filter;
-        renderVault();
+        archiveFilter = btn.dataset.filter;
+        renderArchive();
       });
     });
 
-    document.getElementById("vaultSearch").addEventListener("input", (e) => {
-      vaultQuery = e.target.value;
-      renderVault();
+    document.getElementById("archiveSearch").addEventListener("input", (e) => {
+      archiveQuery = e.target.value;
+      renderArchive();
     });
 
-    const vid = document.getElementById("courtyardVideo");
-    vid.addEventListener("error", () => { vid.style.opacity = "0"; });
+    // =========================================================
+    // NEW ORLEANS WRITERS LEGACY OVERLAY
+    // =========================================================
+    const legacyOverlay = document.getElementById("legacyOverlay");
+    document.getElementById("openLegacyBtn").addEventListener("click", () => {
+      isLegacyOpen = true;
+      legacyOverlay.classList.remove("hidden");
+    });
+    const closeLegacy = () => { isLegacyOpen = false; legacyOverlay.classList.add("hidden"); };
+    document.getElementById("closeLegacyBtn").addEventListener("click", closeLegacy);
+    document.getElementById("legacyBackdrop").addEventListener("click", closeLegacy);
 
-    renderView();
-    renderVault();
+    function initials(name) {
+      return name.split(" ").map(p => p[0]).slice(0, 2).join("");
+    }
+
+    function renderLegacy() {
+      const grid = document.getElementById("legacyGrid");
+      grid.innerHTML = WRITERS.map(w => `
+        <article class="ar-glass rounded-2xl p-4 sm:p-5 flex gap-4 items-start border border-brass-500/20">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden flex-shrink-0 border border-brass-400/40 bg-espresso-800 flex items-center justify-center relative">
+            <span class="font-serif text-xl text-brass-300/80">${initials(w.name)}</span>
+            <img src="${w.img}" alt="${w.name}" loading="lazy"
+              onerror="this.style.display='none'"
+              class="absolute inset-0 w-full h-full object-cover grayscale contrast-110 brightness-95" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+              <h3 class="font-serif text-2xl text-ivory leading-tight">${w.name}</h3>
+              <span class="font-mono text-[10px] tracking-[0.14em] text-brass-400">${w.years}</span>
+            </div>
+            <div class="font-mono text-[9.5px] tracking-[0.16em] uppercase text-ivory/50 mb-2">${w.role}</div>
+            <p class="font-serif text-[16px] leading-relaxed text-ivory/85">${w.bio}</p>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // Initial boot
+    renderRolodex();
+    renderArchive();
+    renderLegacy();
     updateAudioUI();
-    updateVoiceUI();
+    selectSpace(0);
   </script>
 </body>
 </html>
